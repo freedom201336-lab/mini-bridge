@@ -28,26 +28,36 @@
       box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
     }
 
+    /* Responsive Playing Cards: fits 13 cards in 1 row even on 360px phones */
     .playing-card {
-      width: 52px;
-      height: 76px;
+      width: 44px;
+      height: 64px;
       background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
-      border-radius: 8px;
+      border-radius: 6px;
       border: 1px solid #cbd5e1;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 5px;
+      padding: 3px 4px;
       position: relative;
       transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
       flex-shrink: 0;
     }
 
+    @media (min-width: 420px) {
+      .playing-card {
+        width: 50px;
+        height: 74px;
+        border-radius: 7px;
+        padding: 4px 5px;
+      }
+    }
+
     @media (min-width: 640px) {
       .playing-card {
-        width: 64px;
-        height: 92px;
+        width: 62px;
+        height: 90px;
         padding: 5px 6px;
         border-radius: 10px;
       }
@@ -58,7 +68,7 @@
     }
 
     .playing-card.playable:hover {
-      transform: translateY(-10px);
+      transform: translateY(-8px);
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45), 0 0 0 2px #fbbf24;
       z-index: 30 !important;
     }
@@ -76,18 +86,26 @@
         #1d4ed8 6px,
         #1d4ed8 12px
       );
-      border: 2px solid #e2e8f0;
+      border: 1.5px solid #e2e8f0;
     }
 
     .card-overlap-h {
-      margin-left: -24px;
+      margin-left: -20px;
     }
     .card-overlap-h:first-child {
       margin-left: 0;
     }
+    @media (min-width: 420px) {
+      .card-overlap-h {
+        margin-left: -21px;
+      }
+      .card-overlap-h:first-child {
+        margin-left: 0;
+      }
+    }
     @media (min-width: 640px) {
       .card-overlap-h {
-        margin-left: -20px;
+        margin-left: -22px;
       }
       .card-overlap-h:first-child {
         margin-left: 0;
@@ -95,8 +113,8 @@
     }
 
     .card-mini {
-      width: 34px;
-      height: 50px;
+      width: 30px;
+      height: 44px;
       border-radius: 5px;
     }
     @media (min-width: 640px) {
@@ -114,9 +132,9 @@
     }
 
     .trick-slot {
-      width: 56px;
-      height: 82px;
-      border-radius: 8px;
+      width: 50px;
+      height: 72px;
+      border-radius: 7px;
       border: 1.5px dashed rgba(255, 255, 255, 0.22);
       display: flex;
       align-items: center;
@@ -125,8 +143,9 @@
     }
     @media (min-width: 640px) {
       .trick-slot {
-        width: 68px;
-        height: 98px;
+        width: 66px;
+        height: 94px;
+        border-radius: 9px;
       }
     }
 
@@ -135,7 +154,7 @@
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.9); opacity: 0; }
+      0% { transform: scale(0.94); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop {
@@ -156,21 +175,21 @@
 
   <!-- Top Navigation / Status Bar -->
   <header class="bg-emerald-950/95 border-b border-emerald-800/70 px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2 z-40">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 font-bold text-lg">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 font-bold text-base sm:text-lg">
         ♠
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">迷你橋牌 <span class="text-xs font-normal text-emerald-300 hidden sm:inline">Mini-Bridge</span></h1>
+        <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight">迷你橋牌 <span class="text-xs font-normal text-emerald-300 hidden sm:inline">Mini-Bridge</span></h1>
         <p class="text-[11px] text-emerald-300/80" id="header-subtitle">第 <span id="deal-num">1</span> 副牌 · 南北 vs 東西</p>
       </div>
     </div>
 
     <!-- Scoreboard & Controls -->
-    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-      <div class="flex items-center gap-3 bg-emerald-900/70 border border-emerald-700/60 rounded-lg px-3 py-1 text-xs sm:text-sm">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+      <div class="flex items-center gap-2 sm:gap-3 bg-emerald-900/70 border border-emerald-700/60 rounded-lg px-2.5 py-1 text-xs sm:text-sm">
         <div>
-          <span class="text-emerald-300">累計得分 南北</span>
+          <span class="text-emerald-300">南北</span>
           <span class="font-bold text-amber-300 ml-1" id="score-ns">0</span>
         </div>
         <span class="text-emerald-700">|</span>
@@ -180,23 +199,23 @@
         </div>
       </div>
 
-      <button id="btn-sound" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-medium text-emerald-100 transition cursor-pointer" title="切換音效">
-        🔊 音效開
+      <button id="btn-sound" type="button" class="px-2 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-medium text-emerald-100 transition cursor-pointer" title="切換音效">
+        🔊 <span class="hidden sm:inline">音效開</span>
       </button>
-      <button id="btn-rules" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-medium text-emerald-100 transition cursor-pointer">
+      <button id="btn-rules" type="button" class="px-2 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-medium text-emerald-100 transition cursor-pointer">
         📖 規則
       </button>
-      <button id="btn-new-deal" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow cursor-pointer">
-        🃏 重新發牌
+      <button id="btn-new-deal" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow cursor-pointer">
+        🃏 重發
       </button>
     </div>
   </header>
 
-  <!-- Main Workspace: Felt Table (Left/Center) + Info & Tricks Sidebar (Right) -->
-  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+  <!-- Main Workspace: Felt Table + Right Info/Tricks Sidebar -->
+  <div class="flex-1 flex flex-col lg:flex-row">
 
     <!-- Main Felt Table -->
-    <main class="flex-1 felt-table relative flex flex-col justify-between p-2 sm:p-4 overflow-hidden">
+    <main class="flex-1 felt-table relative flex flex-col justify-between p-2 sm:p-4 gap-2">
 
       <!-- North Seat (Partner / Dummy) -->
       <section class="flex flex-col items-center justify-start gap-1.5 z-10">
@@ -205,41 +224,59 @@
           <span id="role-N" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
           <span class="text-emerald-300/90 text-xs">大牌點: <strong id="hcp-N" class="text-white">?</strong></span>
         </div>
-        <div id="hand-N" class="flex items-center justify-center flex-wrap max-w-full min-h-[58px] sm:min-h-[78px]"></div>
+        <div id="hand-N" class="flex items-center justify-center max-w-full min-h-[50px] sm:min-h-[78px] overflow-x-auto px-1"></div>
       </section>
 
-      <!-- Middle Row: West, Center Trick / Action Panel, East -->
-      <section class="flex items-center justify-between gap-2 my-1.5 flex-1 max-w-5xl w-full mx-auto">
+      <!-- Middle Row: On mobile (< sm), W & E sit in a compact top row; on sm+, W | Center | E -->
+      <section class="flex flex-col sm:flex-row items-center justify-between gap-2 my-1 flex-1 max-w-5xl w-full mx-auto">
 
-        <!-- West Seat -->
-        <div class="flex flex-col items-center gap-1.5 w-18 sm:w-28 shrink-0">
+        <!-- Mobile-only West & East compact row -->
+        <div class="flex sm:hidden items-center justify-between w-full gap-2 px-1">
+          <div id="badge-W-mob" class="flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-xs shadow">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-rose-200">西家</span>
+              <span id="role-W-mob" class="hidden px-1 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-200"></span>
+            </div>
+            <span class="text-emerald-300/90 text-[11px]">點:<strong id="hcp-W-mob" class="text-white ml-0.5">?</strong> · 餘:<strong id="count-W-mob" class="ml-0.5">13</strong></span>
+          </div>
+          <div id="badge-E-mob" class="flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-xs shadow">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-rose-200">東家</span>
+              <span id="role-E-mob" class="hidden px-1 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-200"></span>
+            </div>
+            <span class="text-emerald-300/90 text-[11px]">點:<strong id="hcp-E-mob" class="text-white ml-0.5">?</strong> · 餘:<strong id="count-E-mob" class="ml-0.5">13</strong></span>
+          </div>
+        </div>
+
+        <!-- West Seat (sm+) -->
+        <div class="hidden sm:flex flex-col items-center gap-1.5 w-24 md:w-28 shrink-0">
           <div id="badge-W" class="flex flex-col items-center px-2 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-xs text-center shadow w-full">
             <span class="font-bold text-rose-200">西家</span>
             <span id="role-W" class="hidden mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40"></span>
             <span class="text-emerald-300/90 text-[11px] mt-0.5">點數: <strong id="hcp-W" class="text-white">?</strong></span>
             <span class="text-emerald-400/80 text-[11px]">餘牌: <strong id="count-W">13</strong></span>
           </div>
-          <div id="hand-W" class="hidden sm:flex flex-col items-center gap-0.5 opacity-85"></div>
+          <div id="hand-W" class="flex flex-col items-center gap-0.5 opacity-85"></div>
         </div>
 
-        <!-- Center Arena: Trick Table + Status + Modals -->
-        <div class="flex-1 flex flex-col items-center justify-center relative min-h-[250px] sm:min-h-[285px]">
+        <!-- Center Arena: Status + (Trick Table OR Phase Panel) -->
+        <div class="w-full sm:flex-1 flex flex-col items-center justify-center relative">
 
           <!-- Status / Turn Hint -->
-          <div id="status-banner" class="mb-2.5 px-3.5 py-1 rounded-full bg-black/40 border border-emerald-600/40 text-emerald-100 text-xs sm:text-sm font-medium text-center max-w-md shadow">
+          <div id="status-banner" class="mb-2 px-3.5 py-1 rounded-full bg-black/40 border border-emerald-600/40 text-emerald-100 text-xs sm:text-sm font-medium text-center max-w-md shadow">
             請計算南家手牌的大牌點數 (HCP)
           </div>
 
-          <!-- 4-Card Trick Compass -->
-          <div id="trick-area" class="grid grid-cols-3 grid-rows-3 gap-1.5 sm:gap-2 items-center justify-items-center">
+          <!-- 4-Card Trick Compass (Hidden when Phase Panel is active so modals never overlap cards) -->
+          <div id="trick-area" class="grid grid-cols-3 grid-rows-3 gap-1.5 sm:gap-2 items-center justify-items-center my-1">
             <div></div>
             <div id="trick-N" class="trick-slot"><span class="text-[11px] text-white/30">北</span></div>
             <div></div>
 
             <div id="trick-W" class="trick-slot"><span class="text-[11px] text-white/30">西</span></div>
-            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-950/75 border border-emerald-500/50 flex flex-col items-center justify-center text-center shadow-inner">
+            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-emerald-950/75 border border-emerald-500/50 flex flex-col items-center justify-center text-center shadow-inner">
               <span class="text-[10px] text-emerald-300/80">第 <span id="trick-num">1</span> 墩</span>
-              <span id="trump-indicator" class="text-lg sm:text-xl leading-none mt-0.5 text-amber-300">-</span>
+              <span id="trump-indicator" class="text-base sm:text-xl leading-none mt-0.5 text-amber-300">-</span>
             </div>
             <div id="trick-E" class="trick-slot"><span class="text-[11px] text-white/30">東</span></div>
 
@@ -248,32 +285,32 @@
             <div></div>
           </div>
 
-          <!-- Phase Overlay: HCP Input / HCP Result / Contract Selection / Round Summary -->
-          <div id="phase-panel" class="hidden absolute inset-0 z-30 flex items-center justify-center p-1">
-            <div id="phase-card" class="bg-slate-900/95 border border-emerald-500/70 rounded-2xl shadow-2xl p-3 sm:p-4 max-w-md w-full backdrop-blur-md animate-pop">
+          <!-- Phase Panel in normal flow (never crushed or overlapping hands) -->
+          <div id="phase-panel" class="hidden w-full flex items-center justify-center py-1">
+            <div id="phase-card" class="bg-slate-900/95 border border-emerald-500/70 rounded-2xl shadow-2xl p-3.5 sm:p-4 max-w-md w-full backdrop-blur-md animate-pop">
               <!-- Dynamically populated -->
             </div>
           </div>
 
         </div>
 
-        <!-- East Seat -->
-        <div class="flex flex-col items-center gap-1.5 w-18 sm:w-28 shrink-0">
+        <!-- East Seat (sm+) -->
+        <div class="hidden sm:flex flex-col items-center gap-1.5 w-24 md:w-28 shrink-0">
           <div id="badge-E" class="flex flex-col items-center px-2 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-xs text-center shadow w-full">
             <span class="font-bold text-rose-200">東家</span>
             <span id="role-E" class="hidden mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40"></span>
             <span class="text-emerald-300/90 text-[11px] mt-0.5">點數: <strong id="hcp-E" class="text-white">?</strong></span>
             <span class="text-emerald-400/80 text-[11px]">餘牌: <strong id="count-E">13</strong></span>
           </div>
-          <div id="hand-E" class="hidden sm:flex flex-col items-center gap-0.5 opacity-85"></div>
+          <div id="hand-E" class="flex flex-col items-center gap-0.5 opacity-85"></div>
         </div>
 
       </section>
 
       <!-- South Seat (User) -->
-      <section class="flex flex-col items-center justify-end gap-2 z-20 pb-1">
-        <div id="hand-S" class="flex items-center justify-center flex-wrap max-w-full min-h-[80px] sm:min-h-[96px] px-2"></div>
-        <div id="badge-S" class="flex items-center gap-3 px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-700/80 text-xs sm:text-sm shadow">
+      <section class="flex flex-col items-center justify-end gap-1.5 z-20 pb-1">
+        <div id="hand-S" class="flex items-center justify-center max-w-full min-h-[70px] sm:min-h-[96px] px-1 overflow-x-auto"></div>
+        <div id="badge-S" class="flex items-center gap-2.5 sm:gap-3 px-3.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-700/80 text-xs sm:text-sm shadow">
           <span class="font-bold text-amber-300">南家 (你)</span>
           <span id="role-S" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
           <span class="text-emerald-300/90">大牌點: <strong id="hcp-S" class="text-white">?</strong></span>
@@ -284,8 +321,8 @@
 
     </main>
 
-    <!-- Right Sidebar: Deal Info + Trick Tracker (贏得磴數) -->
-    <aside class="w-full lg:w-72 bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-emerald-800/80 p-3.5 sm:p-4 flex flex-col gap-3.5 shrink-0 z-20">
+    <!-- Right Sidebar (Desktop/Landscape Tablet) / Bottom Panel (Mobile/Portrait Tablet) -->
+    <aside class="w-full lg:w-72 bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-emerald-800/80 p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-3 shrink-0 z-20">
       <!-- Deal & Contract Info -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-1.5 text-xs sm:text-sm">
         <div class="flex items-center justify-between">
@@ -311,27 +348,23 @@
       </div>
 
       <!-- Trick Tracker (贏得磴數) -->
-      <div class="flex-1 bg-slate-800/75 border border-slate-700/80 rounded-xl p-3.5 flex flex-col justify-between">
+      <div class="lg:flex-1 bg-slate-800/75 border border-slate-700/80 rounded-xl p-3 flex flex-col justify-between">
         <div class="text-center mb-2">
-          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400" id="side-phase-label">準備階段</div>
-          <h2 class="text-base font-bold text-white mt-0.5">贏得磴數</h2>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400" id="side-phase-label">準備階段</div>
+          <h2 class="text-sm sm:text-base font-bold text-white mt-0.5">贏得磴數</h2>
         </div>
 
-        <div class="flex items-center justify-between gap-3 flex-1 min-h-[210px]">
+        <div class="flex items-center justify-between gap-3 flex-1 min-h-[140px] lg:min-h-[210px]">
           <!-- Counts Column -->
-          <div class="flex flex-col justify-between h-full py-2 w-24 text-center">
-            <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-2.5">
-              <div class="text-xs text-rose-300 font-semibold">東西 (E-W)</div>
-              <div class="text-2xl font-black text-rose-400 mt-0.5" id="tricks-ew">0</div>
-              <div class="text-[11px] text-slate-400">磴</div>
+          <div class="flex flex-col justify-between h-full py-1 w-24 text-center gap-2">
+            <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-2">
+              <div class="text-[11px] text-rose-300 font-semibold">東西 (E-W)</div>
+              <div class="text-xl sm:text-2xl font-black text-rose-400" id="tricks-ew">0</div>
             </div>
 
-            <div class="border-t border-slate-600/80 my-1"></div>
-
-            <div class="bg-amber-950/50 border border-amber-500/40 rounded-xl p-2.5">
-              <div class="text-xs text-amber-300 font-semibold">南北 (N-S)</div>
-              <div class="text-2xl font-black text-amber-300 mt-0.5" id="tricks-ns">0</div>
-              <div class="text-[11px] text-slate-400">磴</div>
+            <div class="bg-amber-950/50 border border-amber-500/40 rounded-xl p-2">
+              <div class="text-[11px] text-amber-300 font-semibold">南北 (N-S)</div>
+              <div class="text-xl sm:text-2xl font-black text-amber-300" id="tricks-ns">0</div>
             </div>
           </div>
 
@@ -341,7 +374,7 @@
           </div>
         </div>
 
-        <div class="mt-2.5 pt-2 border-t border-slate-700/70 text-[11px] text-center text-slate-400" id="side-target-hint">
+        <div class="mt-2 pt-2 border-t border-slate-700/70 text-[11px] text-center text-slate-400" id="side-target-hint">
           完成點數計算與選約後開始計磴
         </div>
       </div>
@@ -376,7 +409,7 @@
         </div>
         <div>
           <h3 class="font-bold text-emerald-300">4. 打牌與右側計磴</h3>
-          <p>由莊家的下家（左手邊）首攻。出牌必須<strong>跟隨首引花色</strong>；若無該花色，可出王牌「王吃」或墊其他牌。右側面板會即時顯示雙方獲得的磴數與進度。</p>
+          <p>由莊家的下家（左手邊）首攻。出牌必須<strong>跟隨首引花色</strong>；若無該花色，可出王牌「王吃」或墊其他牌。面板會即時顯示雙方獲得的磴數與進度。</p>
         </div>
       </div>
       <div class="mt-4 pt-3 border-t border-slate-700 flex justify-end">
@@ -463,22 +496,22 @@
       // --- Game State ---
       const state = {
         dealNumber: 1,
-        dealerIndex: 0, // North starts as dealer
+        dealerIndex: 0,
         scoreNS: 0,
         scoreEW: 0,
         hands: { N: [], E: [], S: [], W: [] },
         hcp: { N: 0, E: 0, S: 0, W: 0 },
         hcpVerified: false,
-        phase: 'HCP_INPUT', // 'HCP_INPUT' | 'HCP_RESULT' | 'CONTRACT' | 'PLAYING' | 'ROUND_OVER'
+        phase: 'HCP_INPUT',
         declarer: null,
         dummy: null,
-        declaringSide: null, // 'NS' | 'EW'
-        contract: null, // { suit, levelType, levelName, targetTricks, label }
+        declaringSide: null,
+        contract: null,
         dummyRevealed: false,
         tricksNS: 0,
         tricksEW: 0,
         trickNumber: 1,
-        currentTrick: [], // [{ seat, card }]
+        currentTrick: [],
         leadSeat: null,
         turnSeat: null,
         aiTimer: null
@@ -525,6 +558,11 @@
         return deck;
       }
 
+      function setPhaseModalOpen(isOpen) {
+        document.getElementById('phase-panel').classList.toggle('hidden', !isOpen);
+        document.getElementById('trick-area').classList.toggle('hidden', isOpen);
+      }
+
       // --- Deal & Start Hand ---
       function startNewDeal(incrementDeal = false) {
         if (state.aiTimer) {
@@ -564,36 +602,36 @@
       function showHcpInputModal() {
         const card = document.getElementById('phase-card');
         card.innerHTML = `
-          <div class="text-center mb-3">
+          <div class="text-center mb-2.5">
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-1">第 1 步：計算大牌點數練習</span>
-            <h2 class="text-lg font-bold text-white">請算出下方「南家」手牌的大牌點數</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">請算出下方「南家」手牌的大牌點數</h2>
             <p class="text-xs text-slate-300 mt-1">計分標準：<strong class="text-amber-300">A = 4</strong> · <strong class="text-amber-300">K = 3</strong> · <strong class="text-amber-300">Q = 2</strong> · <strong class="text-amber-300">J = 1</strong></p>
           </div>
 
-          <form id="hcp-form" class="space-y-3">
+          <form id="hcp-form" class="space-y-2.5">
             <div>
-              <label for="hcp-input" class="block text-xs text-slate-300 mb-1.5 font-medium">輸入南家大牌點數 (HCP)：</label>
+              <label for="hcp-input" class="block text-xs text-slate-300 mb-1 font-medium">輸入南家大牌點數 (HCP)：</label>
               <div class="flex gap-2">
                 <input id="hcp-input" type="number" min="0" max="37" inputmode="numeric" placeholder="例如：12" required
-                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-center text-lg font-bold focus:outline-none focus:border-amber-400" />
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg shrink-0">
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-center text-lg font-bold focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="px-4 sm:px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg shrink-0">
                   確認點數
                 </button>
               </div>
             </div>
 
-            <div id="hcp-feedback" class="hidden rounded-xl p-2.5 text-xs font-medium leading-relaxed"></div>
+            <div id="hcp-feedback" class="hidden rounded-xl p-2 text-xs font-medium leading-relaxed"></div>
 
-            <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center justify-between pt-0.5">
               <button id="btn-hcp-hint" type="button" class="text-xs text-emerald-300 hover:text-emerald-200 underline cursor-pointer">
                 需要提示嗎？
               </button>
-              <span class="text-[11px] text-slate-400">答對後即可查看四家點數並選擇合約</span>
+              <span class="text-[11px] text-slate-400">答對後即可選擇合約</span>
             </div>
           </form>
         `;
 
-        document.getElementById('phase-panel').classList.remove('hidden');
+        setPhaseModalOpen(true);
 
         const inputEl = document.getElementById('hcp-input');
         const feedbackEl = document.getElementById('hcp-feedback');
@@ -603,7 +641,7 @@
           const honors = state.hands.S.filter(c => HCP_VALUE[c.rank]);
           const counts = { A: 0, K: 0, Q: 0, J: 0 };
           honors.forEach(c => { counts[c.rank]++; });
-          feedbackEl.className = 'rounded-xl p-2.5 text-xs font-medium leading-relaxed bg-emerald-950/90 border border-emerald-600/60 text-emerald-200';
+          feedbackEl.className = 'rounded-xl p-2 text-xs font-medium leading-relaxed bg-emerald-950/90 border border-emerald-600/60 text-emerald-200';
           feedbackEl.innerHTML = `💡 提示：你手上有 <strong>${counts.A} 張 A</strong>、<strong>${counts.K} 張 K</strong>、<strong>${counts.Q} 張 Q</strong>、<strong>${counts.J} 張 J</strong>，把它們的點數加起來看看！`;
           feedbackEl.classList.remove('hidden');
         });
@@ -616,7 +654,7 @@
 
           if (Number.isNaN(guess)) {
             playErrorSound();
-            feedbackEl.className = 'rounded-xl p-2.5 text-xs font-medium leading-relaxed bg-rose-950/80 border border-rose-500/60 text-rose-200 animate-shake';
+            feedbackEl.className = 'rounded-xl p-2 text-xs font-medium leading-relaxed bg-rose-950/80 border border-rose-500/60 text-rose-200 animate-shake';
             feedbackEl.textContent = '請輸入有效的數字！';
             feedbackEl.classList.remove('hidden');
             return;
@@ -625,18 +663,16 @@
           if (guess !== actual) {
             playErrorSound();
             const diffHint = guess < actual ? '你算的點數偏少囉' : '你算的點數偏多囉';
-            feedbackEl.className = 'rounded-xl p-2.5 text-xs font-medium leading-relaxed bg-rose-950/80 border border-rose-500/60 text-rose-200 animate-shake';
+            feedbackEl.className = 'rounded-xl p-2 text-xs font-medium leading-relaxed bg-rose-950/80 border border-rose-500/60 text-rose-200 animate-shake';
             feedbackEl.textContent = `❌ 計算不正確（${diffHint}），請再數一次南家手上的 A、K、Q、J！`;
             feedbackEl.classList.remove('hidden');
             inputEl.select();
             return;
           }
 
-          // Correct!
           playCorrectSound();
           state.hcpVerified = true;
 
-          // Determine declaring side & declarer
           const nsTotal = state.hcp.N + state.hcp.S;
           const ewTotal = state.hcp.E + state.hcp.W;
           if (nsTotal >= ewTotal) {
@@ -662,36 +698,36 @@
 
         const card = document.getElementById('phase-card');
         card.innerHTML = `
-          <div class="text-center mb-3">
+          <div class="text-center mb-2.5">
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-1">✅ 計算正確！南家 ${state.hcp.S} 點</span>
-            <h2 class="text-lg font-bold text-white">${userDeclares ? '🎉 我方(南北)點數領先，取得作莊權！' : '🛡️ 敵方(東西)點數領先，我方負責防守'}</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">${userDeclares ? '🎉 我方(南北)點數領先，取得作莊權！' : '🛡️ 敵方(東西)點數領先，我方負責防守'}</h2>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 mb-4 text-sm">
-            <div class="p-3 rounded-xl bg-emerald-950/80 border ${userDeclares ? 'border-amber-400' : 'border-slate-700'}">
-              <div class="text-xs text-emerald-300 mb-1">南北聯軍 (我方)</div>
-              <div class="text-2xl font-black text-amber-300">${nsTotal} <span class="text-xs font-normal text-slate-300">點</span></div>
-              <div class="text-xs text-slate-400 mt-1">南家 ${state.hcp.S} · 北家 ${state.hcp.N}</div>
+          <div class="grid grid-cols-2 gap-2 mb-3 text-sm">
+            <div class="p-2.5 rounded-xl bg-emerald-950/80 border ${userDeclares ? 'border-amber-400' : 'border-slate-700'}">
+              <div class="text-xs text-emerald-300">南北聯軍 (我方)</div>
+              <div class="text-xl sm:text-2xl font-black text-amber-300">${nsTotal} <span class="text-xs font-normal text-slate-300">點</span></div>
+              <div class="text-[11px] text-slate-400">南家 ${state.hcp.S} · 北家 ${state.hcp.N}</div>
             </div>
-            <div class="p-3 rounded-xl bg-rose-950/50 border ${!userDeclares ? 'border-rose-400' : 'border-slate-700'}">
-              <div class="text-xs text-rose-300 mb-1">東西聯軍 (敵方)</div>
-              <div class="text-2xl font-black text-rose-300">${ewTotal} <span class="text-xs font-normal text-slate-300">點</span></div>
-              <div class="text-xs text-slate-400 mt-1">西家 ${state.hcp.W} · 東家 ${state.hcp.E}</div>
+            <div class="p-2.5 rounded-xl bg-rose-950/50 border ${!userDeclares ? 'border-rose-400' : 'border-slate-700'}">
+              <div class="text-xs text-rose-300">東西聯軍 (敵方)</div>
+              <div class="text-xl sm:text-2xl font-black text-rose-300">${ewTotal} <span class="text-xs font-normal text-slate-300">點</span></div>
+              <div class="text-[11px] text-slate-400">西家 ${state.hcp.W} · 東家 ${state.hcp.E}</div>
             </div>
           </div>
 
-          <p class="text-xs text-slate-300 bg-slate-800/80 rounded-lg p-2.5 mb-4 leading-relaxed">
+          <p class="text-xs text-slate-300 bg-slate-800/80 rounded-lg p-2.5 mb-3 leading-relaxed">
             本副牌由 <strong class="text-amber-300">${SEAT_NAMES[state.declarer]}</strong> 擔任莊家，
             <strong class="text-emerald-300">${SEAT_NAMES[state.dummy]}</strong> 擔任夢家（明手）。
-            ${userDeclares ? '接下來將攤開明手手牌，請選擇王牌花色與目標合約！' : '敵方將選擇合約，隨後由我方首攻展開防守！'}
+            ${userDeclares ? '接下來將攤開北家手牌，請選擇王牌花色與目標合約！' : '敵方將選擇合約，隨後由我方首攻展開防守！'}
           </p>
 
           <button id="btn-proceed-contract" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg">
-            ${userDeclares ? '查看明手並選擇花色及合約 →' : '由敵方宣告合約 →'}
+            ${userDeclares ? '攤開北家並選擇花色及合約 →' : '由敵方宣告合約 →'}
           </button>
         `;
 
-        document.getElementById('phase-panel').classList.remove('hidden');
+        setPhaseModalOpen(true);
         document.getElementById('btn-proceed-contract').addEventListener('click', () => {
           playCardSound();
           if (userDeclares) {
@@ -726,53 +762,53 @@
           const gameLabel = selectedSuit === 'NT' ? '3NT 成局 (9墩)' : (selectedSuit === 'S' || selectedSuit === 'H' ? `4${SUIT_INFO[selectedSuit].symbol} 成局 (10墩)` : `5${SUIT_INFO[selectedSuit].symbol} 成局 (11墩)`);
 
           card.innerHTML = `
-            <div class="text-center mb-3">
+            <div class="text-center mb-2">
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-1">第 2 步：選擇花色及合約 (南北共 ${nsTotal} 點)</span>
-              <h2 class="text-base sm:text-lg font-bold text-white">明手牌已攤開，請選擇目標與王牌</h2>
+              <h2 class="text-sm sm:text-base font-bold text-white">北家手牌已攤開，請選擇目標與王牌</h2>
             </div>
 
-            <div class="bg-slate-800/80 rounded-xl p-2.5 mb-3 text-xs text-slate-300 flex items-center justify-around">
+            <div class="bg-slate-800/80 rounded-xl p-2 mb-2.5 text-xs text-slate-300 flex items-center justify-around">
               <span>♠ ${suitCounts.S}張</span>
               <span class="text-rose-400">♥ ${suitCounts.H}張</span>
               <span class="text-rose-400">♦ ${suitCounts.D}張</span>
               <span>♣ ${suitCounts.C}張</span>
             </div>
 
-            <div class="mb-3">
-              <div class="text-xs text-slate-400 mb-1.5 font-medium">1. 選擇王牌花色 (8張以上配合適合當王牌)</div>
+            <div class="mb-2.5">
+              <div class="text-[11px] text-slate-400 mb-1 font-medium">1. 選擇王牌花色 (8張以上配合適合當王牌)</div>
               <div class="grid grid-cols-5 gap-1.5" id="suit-picker-grid">
                 ${['NT', 'S', 'H', 'D', 'C'].map(s => {
                   const active = selectedSuit === s;
                   const info = SUIT_INFO[s];
                   return `
-                    <button type="button" data-suit="${s}" class="suit-opt py-2 rounded-xl border text-center transition cursor-pointer ${active ? 'bg-amber-500 border-amber-300 text-slate-950 font-black shadow' : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'}">
-                      <div class="text-base leading-none ${!active && (s === 'H' || s === 'D') ? 'text-rose-400' : ''}">${info.symbol}</div>
-                      <div class="text-[11px] mt-1">${info.name}</div>
+                    <button type="button" data-suit="${s}" class="suit-opt py-1.5 rounded-xl border text-center transition cursor-pointer ${active ? 'bg-amber-500 border-amber-300 text-slate-950 font-black shadow' : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'}">
+                      <div class="text-sm sm:text-base leading-none ${!active && (s === 'H' || s === 'D') ? 'text-rose-400' : ''}">${info.symbol}</div>
+                      <div class="text-[10px] sm:text-[11px] mt-0.5">${info.name}</div>
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
 
-            <div class="mb-4">
-              <div class="text-xs text-slate-400 mb-1.5 font-medium">2. 選擇目標合約 (建議 25 點以上叫成局)</div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-lvl="PART" class="lvl-opt p-2.5 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'PART' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
-                  <div class="font-bold text-xs sm:text-sm">部分分合約</div>
-                  <div class="text-[11px] opacity-85">需 7 墩 (+50)</div>
+            <div class="mb-3">
+              <div class="text-[11px] text-slate-400 mb-1 font-medium">2. 選擇目標合約 (建議 25 點以上叫成局)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-lvl="PART" class="lvl-opt p-2 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'PART' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                  <div class="font-bold text-xs">部分分合約</div>
+                  <div class="text-[10px] opacity-85">需 7 墩 (+50)</div>
                 </button>
-                <button type="button" data-lvl="GAME" class="lvl-opt p-2.5 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'GAME' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
-                  <div class="font-bold text-xs sm:text-sm">成局合約</div>
-                  <div class="text-[11px] opacity-85">需 ${gameTricks} 墩 (+300)</div>
+                <button type="button" data-lvl="GAME" class="lvl-opt p-2 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'GAME' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                  <div class="font-bold text-xs">成局合約</div>
+                  <div class="text-[10px] opacity-85">需 ${gameTricks} 墩 (+300)</div>
                 </button>
-                <button type="button" data-lvl="SLAM" class="lvl-opt p-2.5 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'SLAM' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
-                  <div class="font-bold text-xs sm:text-sm">小滿貫</div>
-                  <div class="text-[11px] opacity-85">需 12 墩 (+500)</div>
+                <button type="button" data-lvl="SLAM" class="lvl-opt p-2 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'SLAM' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                  <div class="font-bold text-xs">小滿貫</div>
+                  <div class="text-[10px] opacity-85">需 12 墩 (+500)</div>
                 </button>
               </div>
             </div>
 
-            <button id="btn-confirm-contract" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg">
+            <button id="btn-confirm-contract" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer shadow-lg">
               確定合約並開始打牌：${selectedLevel === 'PART' ? `1${SUIT_INFO[selectedSuit].symbol} (7墩)` : selectedLevel === 'GAME' ? gameLabel : `6${SUIT_INFO[selectedSuit].symbol} (12墩)`}
             </button>
           `;
@@ -809,7 +845,7 @@
         }
 
         renderPicker();
-        document.getElementById('phase-panel').classList.remove('hidden');
+        setPhaseModalOpen(true);
       }
 
       // --- Phase 2B: AI Chooses Contract ---
@@ -847,7 +883,7 @@
 
       // --- Phase 3: Trick-Taking Play ---
       function beginPlayPhase() {
-        document.getElementById('phase-panel').classList.add('hidden');
+        setPhaseModalOpen(false);
         state.phase = 'PLAYING';
         state.leadSeat = nextSeat(state.declarer);
         state.turnSeat = state.leadSeat;
@@ -1038,9 +1074,9 @@
             <p class="text-xs text-slate-300 mt-1">${SEAT_NAMES[state.declarer]}作莊 · 目標 ${c.targetTricks} 墩 · 實際贏得 ${declarerTricks} 墩</p>
           </div>
 
-          <div class="bg-slate-800/90 rounded-xl p-3 mb-4 text-center border border-slate-700">
+          <div class="bg-slate-800/90 rounded-xl p-3 mb-3.5 text-center border border-slate-700">
             <div class="text-sm font-semibold text-white">${detail}</div>
-            <div class="flex justify-center gap-6 mt-2.5 text-xs text-slate-300">
+            <div class="flex justify-center gap-6 mt-2 text-xs text-slate-300">
               <span>我方總分：<strong class="text-amber-300 text-sm">${state.scoreNS}</strong></span>
               <span>敵方總分：<strong class="text-rose-300 text-sm">${state.scoreEW}</strong></span>
             </div>
@@ -1051,7 +1087,7 @@
           </button>
         `;
 
-        document.getElementById('phase-panel').classList.remove('hidden');
+        setPhaseModalOpen(true);
         document.getElementById('btn-next-round').addEventListener('click', () => {
           playCardSound();
           startNewDeal(true);
@@ -1076,11 +1112,11 @@
         return `
           <div class="${cls}" ${playable ? `data-card-id="${card.id}"` : ''}>
             <div class="flex flex-col items-start leading-none">
-              <span class="font-extrabold ${mini ? 'text-[11px]' : 'text-xs sm:text-sm'}">${card.rank}</span>
-              <span class="${mini ? 'text-[10px]' : 'text-[11px] sm:text-xs'}">${info.symbol}</span>
+              <span class="font-extrabold ${mini ? 'text-[10px]' : 'text-[11px] sm:text-sm'}">${card.rank}</span>
+              <span class="${mini ? 'text-[9px]' : 'text-[10px] sm:text-xs'}">${info.symbol}</span>
             </div>
-            <div class="self-center ${mini ? 'text-base' : 'text-xl sm:text-2xl'} leading-none">${info.symbol}</div>
-            <div class="flex flex-col items-end leading-none rotate-180 ${mini ? 'hidden' : ''}">
+            <div class="self-center ${mini ? 'text-sm sm:text-base' : 'text-base sm:text-2xl'} leading-none">${info.symbol}</div>
+            <div class="hidden sm:flex flex-col items-end leading-none rotate-180 ${mini ? '!hidden' : ''}">
               <span class="font-extrabold text-xs sm:text-sm">${card.rank}</span>
               <span class="text-[11px] sm:text-xs">${info.symbol}</span>
             </div>
@@ -1114,7 +1150,6 @@
         document.getElementById('tricks-ew').textContent = state.tricksEW;
         document.getElementById('tricks-ns').textContent = state.tricksNS;
 
-        // Render 13 horizontal bars: top bars fill for EW, bottom bars fill for NS
         const barsContainer = document.getElementById('trick-stack-bars');
         let barsHtml = '';
         for (let i = 0; i < 13; i++) {
@@ -1124,7 +1159,7 @@
           if (isEW) barClass = 'bg-rose-500 border-rose-300 shadow-sm';
           else if (isNS) barClass = 'bg-amber-400 border-amber-200 shadow-sm';
 
-          barsHtml += `<div class="h-3 w-full rounded border transition-all duration-300 ${barClass}"></div>`;
+          barsHtml += `<div class="h-2 lg:h-3 w-full rounded border transition-all duration-300 ${barClass}"></div>`;
         }
         barsContainer.innerHTML = barsHtml;
       }
@@ -1137,19 +1172,44 @@
         SEATS.forEach(s => {
           document.getElementById(`hcp-${s}`).textContent = state.hcpVerified ? state.hcp[s] : '?';
           const badge = document.getElementById(`badge-${s}`);
-          badge.classList.toggle('active-turn-ring', state.phase === 'PLAYING' && state.turnSeat === s);
+          if (badge) {
+            badge.classList.toggle('active-turn-ring', state.phase === 'PLAYING' && state.turnSeat === s);
+          }
 
           const roleEl = document.getElementById(`role-${s}`);
-          if (state.hcpVerified && state.declarer === s) {
-            roleEl.textContent = '莊家';
-            roleEl.classList.remove('hidden');
-          } else if (state.hcpVerified && state.dummy === s) {
-            roleEl.textContent = '夢家';
-            roleEl.classList.remove('hidden');
-          } else {
-            roleEl.classList.add('hidden');
+          if (roleEl) {
+            if (state.hcpVerified && state.declarer === s) {
+              roleEl.textContent = '莊家';
+              roleEl.classList.remove('hidden');
+            } else if (state.hcpVerified && state.dummy === s) {
+              roleEl.textContent = '夢家';
+              roleEl.classList.remove('hidden');
+            } else {
+              roleEl.classList.add('hidden');
+            }
           }
         });
+
+        // Sync mobile West/East badges
+        ['W', 'E'].forEach(s => {
+          const mobBadge = document.getElementById(`badge-${s}-mob`);
+          if (mobBadge) {
+            mobBadge.classList.toggle('active-turn-ring', state.phase === 'PLAYING' && state.turnSeat === s);
+          }
+          document.getElementById(`hcp-${s}-mob`).textContent = state.hcpVerified ? state.hcp[s] : '?';
+          document.getElementById(`count-${s}-mob`).textContent = state.hands[s].length;
+          const mobRole = document.getElementById(`role-${s}-mob`);
+          if (state.hcpVerified && state.declarer === s) {
+            mobRole.textContent = '莊家';
+            mobRole.classList.remove('hidden');
+          } else if (state.hcpVerified && state.dummy === s) {
+            mobRole.textContent = '夢家';
+            mobRole.classList.remove('hidden');
+          } else {
+            mobRole.classList.add('hidden');
+          }
+        });
+
         document.getElementById('hcp-ns-total').textContent = state.hcpVerified ? (state.hcp.N + state.hcp.S) : '?';
         document.getElementById('count-W').textContent = state.hands.W.length;
         document.getElementById('count-E').textContent = state.hands.E.length;
@@ -1175,7 +1235,7 @@
           if (state.turnSeat === 'S') {
             statusEl.textContent = '輪到你 (南家) 出牌！請點擊發亮的合法手牌';
           } else if (state.turnSeat === 'N' && state.declaringSide === 'NS') {
-            statusEl.textContent = '輪到夢家 (北家) 出牌！請點擊北家的合法手牌';
+            statusEl.textContent = '輪到北家出牌！請點擊北家的合法手牌';
           } else if (state.turnSeat) {
             statusEl.textContent = `等待 ${SEAT_NAMES[state.turnSeat]} 思考出牌...`;
           } else {
@@ -1222,17 +1282,17 @@
 
       function renderNorthHand() {
         const container = document.getElementById('hand-N');
-        const isDummyVisible = (state.declaringSide === 'NS' && state.dummyRevealed) || (state.dummy === 'N' && state.dummyRevealed) || state.phase === 'ROUND_OVER';
+        const isNorthVisible = (state.declaringSide === 'NS' && state.dummyRevealed) || (state.dummy === 'N' && state.dummyRevealed) || state.phase === 'ROUND_OVER';
         const isNorthTurn = state.phase === 'PLAYING' && state.turnSeat === 'N' && state.declaringSide === 'NS';
         const legalIds = isNorthTurn ? new Set(getLegalCards('N').map(c => c.id)) : new Set();
 
         container.innerHTML = state.hands.N.map(c => {
-          if (!isDummyVisible) {
+          if (!isNorthVisible) {
             return createCardHTML(c, { faceDown: true, mini: true, overlap: true });
           }
           const playable = isNorthTurn && legalIds.has(c.id);
           const disabled = isNorthTurn && !legalIds.has(c.id);
-          return createCardHTML(c, { playable, disabled, mini: !isNorthTurn, overlap: true });
+          return createCardHTML(c, { playable, disabled, mini: false, overlap: true });
         }).join('');
 
         if (isNorthTurn) {
@@ -1255,7 +1315,7 @@
           }
           container.innerHTML = html;
         } else {
-          container.innerHTML = `<div class="flex flex-wrap justify-center gap-1 max-w-[120px]">` +
+          container.innerHTML = `<div class="flex flex-wrap justify-center gap-1 max-w-[115px]">` +
             cards.map(c => {
               const info = SUIT_INFO[c.suit];
               return `<span class="px-1.5 py-0.5 rounded bg-white text-[11px] font-bold ${info.colorClass} shadow">${info.symbol}${c.rank}</span>`;
@@ -1272,7 +1332,7 @@
 
       document.getElementById('btn-sound').addEventListener('click', (e) => {
         soundEnabled = !soundEnabled;
-        e.currentTarget.textContent = soundEnabled ? '🔊 音效開' : '🔇 靜音';
+        e.currentTarget.innerHTML = soundEnabled ? '🔊 <span class="hidden sm:inline">音效開</span>' : '🔇 <span class="hidden sm:inline">靜音</span>';
         if (soundEnabled) {
           ensureAudio();
           playCardSound();
