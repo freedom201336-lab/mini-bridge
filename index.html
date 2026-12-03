@@ -870,6 +870,57 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
 
+
+    /* Compact Mobile Portrait & Landscape Overrides */
+    @media (max-width: 639px) {
+      .app-header { padding: 5px 10px; gap: 6px; }
+      .brand-icon { width: 26px; height: 26px; font-size: 14px; }
+      .brand-title { font-size: 14px; }
+      .brand-subtitle { display: none; }
+      .score-pill { padding: 3px 8px; font-size: 11px; gap: 6px; }
+      .btn-header, .btn-new-deal { padding: 4px 8px; font-size: 11px; }
+      .felt-table { padding: 6px 6px; gap: 4px; }
+      .seat-section { gap: 3px; }
+      .seat-badge-h { padding: 3px 10px; font-size: 11px; gap: 6px; }
+      .hand-row { padding: 4px 2px 2px; }
+      .playing-card { width: 38px; height: 54px; padding: 2px 3px; border-radius: 5px; }
+      .card-overlap-h { margin-left: -14px; }
+      .card-overlap-h:first-child { margin-left: 0; }
+      .card-rank-txt { font-size: 10px; }
+      .card-suit-txt { font-size: 9px; }
+      .card-center-suit { font-size: 14px; }
+      .trick-slot { width: 44px; height: 60px; border-radius: 6px; font-size: 10px; }
+      .trick-center-circle { width: 46px; height: 46px; }
+      .trick-area { gap: 4px; margin: 2px 0; }
+      .status-banner { margin-bottom: 4px; padding: 3px 10px; font-size: 11px; }
+      .we-mob-badge { padding: 4px 7px; font-size: 10px; }
+      .sidebar { padding: 8px; gap: 8px; }
+      .side-card { padding: 8px 10px; }
+      .info-row { font-size: 12px; padding: 2px 0; }
+      .trick-tracker-body { min-height: 96px; margin: 4px 0; }
+      .trick-bar { height: 5px; }
+    }
+
+    @media (max-height: 520px) {
+      .app-header { padding: 4px 10px; }
+      .brand-subtitle { display: none; }
+      .felt-table { padding: 4px 8px; gap: 2px; }
+      .seat-section { gap: 2px; }
+      .seat-badge-h { padding: 2px 10px; font-size: 11px; }
+      .hand-row { padding: 3px 2px 1px; }
+      .playing-card { width: 40px; height: 56px; padding: 2px 3px; border-radius: 5px; }
+      .card-overlap-h { margin-left: -14px; }
+      .card-overlap-h:first-child { margin-left: 0; }
+      .card-bottom-corner { display: none !important; }
+      .card-rank-txt { font-size: 10px; }
+      .card-suit-txt { font-size: 9px; }
+      .card-center-suit { font-size: 14px; }
+      .trick-slot { width: 44px; height: 58px; }
+      .trick-center-circle { width: 46px; height: 46px; }
+      .trick-area { gap: 4px; margin: 0; }
+      .status-banner { margin-bottom: 2px; padding: 2px 10px; font-size: 11px; }
+    }
+
     @keyframes popIn {
       0% { transform: scale(0.94); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
