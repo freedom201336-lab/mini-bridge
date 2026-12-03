@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>迷你橋牌 Mini-Bridge</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #072216;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .felt-table {
+      background: radial-gradient(ellipse at center, #14633c 0%, #0d472a 60%, #072918 100%);
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .playing-card {
+      width: 52px;
+      height: 76px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .playing-card {
+        width: 64px;
+        height: 92px;
+        padding: 5px 6px;
+        border-radius: 10px;
+      }
+    }
+
+    .playing-card.playable {
+      cursor: pointer;
+    }
+
+    .playing-card.playable:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45), 0 0 0 2px #fbbf24;
+      z-index: 30 !important;
+    }
+
+    .playing-card.disabled-card {
+      filter: brightness(0.68) saturate(0.75);
+      cursor: not-allowed;
+    }
+
+    .playing-card.card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a8a,
+        #1e3a8a 6px,
+        #1d4ed8 6px,
+        #1d4ed8 12px
+      );
+      border: 2px solid #e2e8f0;
+    }
+
+    .card-overlap-h {
+      margin-left: -24px;
+    }
+    .card-overlap-h:first-child {
+      margin-left: 0;
+    }
+    @media (min-width: 640px) {
+      .card-overlap-h {
+        margin-left: -20px;
+      }
+      .card-overlap-h:first-child {
+        margin-left: 0;
+      }
+    }
+
+    .card-mini {
+      width: 34px;
+      height: 50px;
+      border-radius: 5px;
+    }
+    @media (min-width: 640px) {
+      .card-mini {
+        width: 40px;
+        height: 58px;
+      }
+    }
+
+    .suit-red {
+      color: #dc2626;
+    }
+    .suit-black {
+      color: #0f172a;
+    }
+
+    .trick-slot {
+      width: 56px;
+      height: 82px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.14);
+    }
+    @media (min-width: 640px) {
+      .trick-slot {
+        width: 68px;
+        height: 98px;
+      }
+    }
+
+    .active-turn-ring {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 16px rgba(251, 191, 36, 0.45);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.28s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation / Status Bar -->
+  <header class="bg-emerald-950/95 border-b border-emerald-800/70 px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2 z-40">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 font-bold text-lg">
+        ♠
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">迷你橋牌 <span class="text-xs font-normal text-emerald-300 hidden sm:inline">Mini-Bridge</span></h1>
+        <p class="text-[11px] text-emerald-300/80" id="header-subtitle">第 <span id="deal-num">1</span> 副牌 · 南北 vs 東西</p>
+      </div>
+    </div>
+
+    <!-- Scoreboard & Controls -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div class="flex items-center gap-3 bg-emerald-900/70 border border-emerald-700/60 rounded-lg px-3 py-1 text-xs sm:text-sm">
+        <div>
+          <span class="text-emerald-300">累計得分 南北</span>
+          <span class="font-bold text-amber-300 ml-1" id="score-ns">0</span>
+        </div>
+        <span class="text-emerald-700">|</span>
+        <div>
+          <span class="text-emerald-300">東西</span>
+          <span class="font-bold text-rose-300 ml-1" id="score-ew">0</span>
+        </div>
+      </div>
+
+      <button id="btn-sound" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-medium text-emerald-100 transition cursor-pointer" title="切換音效">
+        🔊 音效開
+      </button>
+      <button id="btn-rules" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-medium text-emerald-100 transition cursor-pointer">
+        📖 規則
+      </button>
+      <button id="btn-new-deal" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow cursor-pointer">
+        🃏 重新發牌
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Felt Table (Left/Center) + Info & Tricks Sidebar (Right) -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- Main Felt Table -->
+    <main class="flex-1 felt-table relative flex flex-col justify-between p-2 sm:p-4 overflow-hidden">
+
+      <!-- North Seat (Partner / Dummy) -->
+      <section class="flex flex-col items-center justify-start gap-1.5 z-10">
+        <div id="badge-N" class="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/70 text-xs sm:text-sm shadow">
+          <span class="font-bold text-emerald-200">北家 (同伴)</span>
+          <span id="role-N" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
+          <span class="text-emerald-300/90 text-xs">大牌點: <strong id="hcp-N" class="text-white">?</strong></span>
+        </div>
+        <div id="hand-N" class="flex items-center justify-center flex-wrap max-w-full min-h-[58px] sm:min-h-[78px]"></div>
+      </section>
+
+      <!-- Middle Row: West, Center Trick / Action Panel, East -->
+      <section class="flex items-center justify-between gap-2 my-1.5 flex-1 max-w-5xl w-full mx-auto">
+
+        <!-- West Seat -->
+        <div class="flex flex-col items-center gap-1.5 w-18 sm:w-28 shrink-0">
+          <div id="badge-W" class="flex flex-col items-center px-2 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-xs text-center shadow w-full">
+            <span class="font-bold text-rose-200">西家</span>
+            <span id="role-W" class="hidden mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40"></span>
+            <span class="text-emerald-300/90 text-[11px] mt-0.5">點數: <strong id="hcp-W" class="text-white">?</strong></span>
+            <span class="text-emerald-400/80 text-[11px]">餘牌: <strong id="count-W">13</strong></span>
+          </div>
+          <div id="hand-W" class="hidden sm:flex flex-col items-center gap-0.5 opacity-85"></div>
+        </div>
+
+        <!-- Center Arena: Trick Table + Status + Modals -->
+        <div class="flex-1 flex flex-col items-center justify-center relative min-h-[250px] sm:min-h-[285px]">
+
+          <!-- Status / Turn Hint -->
+          <div id="status-banner" class="mb-2.5 px-3.5 py-1 rounded-full bg-black/40 border border-emerald-600/40 text-emerald-100 text-xs sm:text-sm font-medium text-center max-w-md shadow">
+            請計算南家手牌的大牌點數 (HCP)
+          </div>
+
+          <!-- 4-Card Trick Compass -->
+          <div id="trick-area" class="grid grid-cols-3 grid-rows-3 gap-1.5 sm:gap-2 items-center justify-items-center">
+            <div></div>
+            <div id="trick-N" class="trick-slot"><span class="text-[11px] text-white/30">北</span></div>
+            <div></div>
+
+            <div id="trick-W" class="trick-slot"><span class="text-[11px] text-white/30">西</span></div>
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-950/75 border border-emerald-500/50 flex flex-col items-center justify-center text-center shadow-inner">
+              <span class="text-[10px] text-emerald-300/80">第 <span id="trick-num">1</span> 墩</span>
+              <span id="trump-indicator" class="text-lg sm:text-xl leading-none mt-0.5 text-amber-300">-</span>
+            </div>
+            <div id="trick-E" class="trick-slot"><span class="text-[11px] text-white/30">東</span></div>
+
+            <div></div>
+            <div id="trick-S" class="trick-slot"><span class="text-[11px] text-white/30">南</span></div>
+            <div></div>
+          </div>
+
+          <!-- Phase Overlay: HCP Input / HCP Result / Contract Selection / Round Summary -->
+          <div id="phase-panel" class="hidden absolute inset-0 z-30 flex items-center justify-center p-1">
+            <div id="phase-card" class="bg-slate-900/95 border border-emerald-500/70 rounded-2xl shadow-2xl p-3 sm:p-4 max-w-md w-full backdrop-blur-md animate-pop">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- East Seat -->
+        <div class="flex flex-col items-center gap-1.5 w-18 sm:w-28 shrink-0">
+          <div id="badge-E" class="flex flex-col items-center px-2 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-xs text-center shadow w-full">
+            <span class="font-bold text-rose-200">東家</span>
+            <span id="role-E" class="hidden mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40"></span>
+            <span class="text-emerald-300/90 text-[11px] mt-0.5">點數: <strong id="hcp-E" class="text-white">?</strong></span>
+            <span class="text-emerald-400/80 text-[11px]">餘牌: <strong id="count-E">13</strong></span>
+          </div>
+          <div id="hand-E" class="hidden sm:flex flex-col items-center gap-0.5 opacity-85"></div>
+        </div>
+
+      </section>
+
+      <!-- South Seat (User) -->
+      <section class="flex flex-col items-center justify-end gap-2 z-20 pb-1">
+        <div id="hand-S" class="flex items-center justify-center flex-wrap max-w-full min-h-[80px] sm:min-h-[96px] px-2"></div>
+        <div id="badge-S" class="flex items-center gap-3 px-4 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-700/80 text-xs sm:text-sm shadow">
+          <span class="font-bold text-amber-300">南家 (你)</span>
+          <span id="role-S" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40"></span>
+          <span class="text-emerald-300/90">大牌點: <strong id="hcp-S" class="text-white">?</strong></span>
+          <span class="text-emerald-300/70 hidden sm:inline">|</span>
+          <span class="text-emerald-300/90 hidden sm:inline">南北總點: <strong id="hcp-ns-total" class="text-amber-300">?</strong></span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Right Sidebar: Deal Info + Trick Tracker (贏得磴數) -->
+    <aside class="w-full lg:w-72 bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-emerald-800/80 p-3.5 sm:p-4 flex flex-col gap-3.5 shrink-0 z-20">
+      <!-- Deal & Contract Info -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-1.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">牌號</span>
+          <span class="font-bold text-white" id="side-deal-num">第 1 副</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">發牌人</span>
+          <span class="font-semibold text-emerald-300" id="side-dealer">北家</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">目標</span>
+          <span class="font-semibold text-amber-300" id="side-goal">尚未決定</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">王牌</span>
+          <span class="font-semibold text-white" id="side-trump">尚未決定</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">莊家</span>
+          <span class="font-semibold text-amber-200" id="side-declarer">尚未決定</span>
+        </div>
+      </div>
+
+      <!-- Trick Tracker (贏得磴數) -->
+      <div class="flex-1 bg-slate-800/75 border border-slate-700/80 rounded-xl p-3.5 flex flex-col justify-between">
+        <div class="text-center mb-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400" id="side-phase-label">準備階段</div>
+          <h2 class="text-base font-bold text-white mt-0.5">贏得磴數</h2>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 flex-1 min-h-[210px]">
+          <!-- Counts Column -->
+          <div class="flex flex-col justify-between h-full py-2 w-24 text-center">
+            <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-2.5">
+              <div class="text-xs text-rose-300 font-semibold">東西 (E-W)</div>
+              <div class="text-2xl font-black text-rose-400 mt-0.5" id="tricks-ew">0</div>
+              <div class="text-[11px] text-slate-400">磴</div>
+            </div>
+
+            <div class="border-t border-slate-600/80 my-1"></div>
+
+            <div class="bg-amber-950/50 border border-amber-500/40 rounded-xl p-2.5">
+              <div class="text-xs text-amber-300 font-semibold">南北 (N-S)</div>
+              <div class="text-2xl font-black text-amber-300 mt-0.5" id="tricks-ns">0</div>
+              <div class="text-[11px] text-slate-400">磴</div>
+            </div>
+          </div>
+
+          <!-- 13-Trick Visual Bar Stack -->
+          <div class="flex-1 flex flex-col justify-between gap-1 h-full py-1" id="trick-stack-bars" aria-label="13 磴視覺進度條">
+            <!-- 13 bars rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-slate-700/70 text-[11px] text-center text-slate-400" id="side-target-hint">
+          完成點數計算與選約後開始計磴
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-700 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+        <h2 class="text-lg font-bold text-amber-300">📖 迷你橋牌 (Mini-Bridge) 規則</h2>
+        <button id="btn-close-rules" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-200 leading-relaxed">
+        <div>
+          <h3 class="font-bold text-emerald-300">1. 練習計算大牌點 (HCP)</h3>
+          <p>發牌後每人拿到 13 張牌，請先計算你手中（南家）的大牌點數：<strong>A = 4 點、K = 3 點、Q = 2 點、J = 1 點</strong>（整副牌共 40 點）。輸入正確後才會進入選約階段！</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-emerald-300">2. 決定莊家 (無需複雜叫牌)</h3>
+          <p>南北家點數相加 vs 東西家點數相加，<strong>總點數較高的一方</strong>取得作莊權；該方點數較高的玩家擔任<strong>莊家 (Declarer)</strong>，其同伴擔任<strong>夢家 / 明手 (Dummy)</strong>。</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-emerald-300">3. 選擇花色及合約</h3>
+          <p>莊家觀看明手的牌後，決定<strong>王牌花色</strong>（無王 / 黑桃 / 紅心 / 方塊 / 梅花）與<strong>目標合約</strong>：</p>
+          <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-300">
+            <li><strong>部分分合約</strong>：目標贏得 <strong>7 墩</strong>（基礎獎分 +50）。</li>
+            <li><strong>成局合約</strong>：<strong>3NT 需 9 墩</strong>、<strong>4♥/4♠ 需 10 墩</strong>、<strong>5♣/5♦ 需 11 墩</strong>（成局獎分 +300）。</li>
+            <li><strong>小滿貫</strong>：需 <strong>12 墩</strong>（獎分 +500）。</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-emerald-300">4. 打牌與右側計磴</h3>
+          <p>由莊家的下家（左手邊）首攻。出牌必須<strong>跟隨首引花色</strong>；若無該花色，可出王牌「王吃」或墊其他牌。右側面板會即時顯示雙方獲得的磴數與進度。</p>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-700 flex justify-end">
+        <button id="btn-close-rules-2" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm cursor-pointer">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Constants & Suit Definitions ---
+      const SEATS = ['N', 'E', 'S', 'W']; // Clockwise
+      const SEAT_NAMES = { N: '北家', E: '東家', S: '南家', W: '西家' };
+      const SUITS = ['S', 'H', 'D', 'C'];
+      const SUIT_INFO = {
+        S: { symbol: '♠', name: '黑桃', colorClass: 'suit-black', order: 0 },
+        H: { symbol: '♥', name: '紅心', colorClass: 'suit-red', order: 1 },
+        C: { symbol: '♣', name: '梅花', colorClass: 'suit-black', order: 2 },
+        D: { symbol: '♦', name: '方塊', colorClass: 'suit-red', order: 3 },
+        NT: { symbol: 'NT', name: '無王', colorClass: 'text-amber-300', order: 4 }
+      };
+      const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+      const RANK_VALUE = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+      const HCP_VALUE = { 'A': 4, 'K': 3, 'Q': 2, 'J': 1 };
+
+      // --- Web Audio Synthesizer ---
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function playCardSound() {
+        playTone(340, 0.06, 'triangle', 0.07);
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.09, 'sine', 0.08);
+        setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 75);
+      }
+
+      function playErrorSound() {
+        playTone(220, 0.14, 'sawtooth', 0.05);
+      }
+
+      function playTrickWinSound(isUserSide) {
+        if (isUserSide) {
+          playTone(523.25, 0.1, 'sine', 0.08);
+          setTimeout(() => playTone(659.25, 0.14, 'sine', 0.08), 80);
+        } else {
+          playTone(330, 0.1, 'sine', 0.06);
+          setTimeout(() => playTone(261.63, 0.14, 'sine', 0.06), 80);
+        }
+      }
+
+      // --- Game State ---
+      const state = {
+        dealNumber: 1,
+        dealerIndex: 0, // North starts as dealer
+        scoreNS: 0,
+        scoreEW: 0,
+        hands: { N: [], E: [], S: [], W: [] },
+        hcp: { N: 0, E: 0, S: 0, W: 0 },
+        hcpVerified: false,
+        phase: 'HCP_INPUT', // 'HCP_INPUT' | 'HCP_RESULT' | 'CONTRACT' | 'PLAYING' | 'ROUND_OVER'
+        declarer: null,
+        dummy: null,
+        declaringSide: null, // 'NS' | 'EW'
+        contract: null, // { suit, levelType, levelName, targetTricks, label }
+        dummyRevealed: false,
+        tricksNS: 0,
+        tricksEW: 0,
+        trickNumber: 1,
+        currentTrick: [], // [{ seat, card }]
+        leadSeat: null,
+        turnSeat: null,
+        aiTimer: null
+      };
+
+      // --- Utility Functions ---
+      function partnerOf(seat) {
+        return { N: 'S', S: 'N', E: 'W', W: 'E' }[seat];
+      }
+
+      function nextSeat(seat) {
+        return SEATS[(SEATS.indexOf(seat) + 1) % 4];
+      }
+
+      function sideOf(seat) {
+        return (seat === 'N' || seat === 'S') ? 'NS' : 'EW';
+      }
+
+      function calcHCP(hand) {
+        return hand.reduce((sum, c) => sum + (HCP_VALUE[c.rank] || 0), 0);
+      }
+
+      function sortHand(hand) {
+        const suitOrder = { S: 0, H: 1, C: 2, D: 3 };
+        return hand.slice().sort((a, b) => {
+          if (suitOrder[a.suit] !== suitOrder[b.suit]) {
+            return suitOrder[a.suit] - suitOrder[b.suit];
+          }
+          return RANK_VALUE[b.rank] - RANK_VALUE[a.rank];
+        });
+      }
+
+      function createShuffledDeck() {
+        const deck = [];
+        for (const suit of SUITS) {
+          for (const rank of RANKS) {
+            deck.push({ suit, rank, id: suit + rank });
+          }
+        }
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      // --- Deal & Start Hand ---
+      function startNewDeal(incrementDeal = false) {
+        if (state.aiTimer) {
+          clearTimeout(state.aiTimer);
+          state.aiTimer = null;
+        }
+        if (incrementDeal) {
+          state.dealNumber += 1;
+          state.dealerIndex = (state.dealerIndex + 1) % 4;
+        }
+
+        const deck = createShuffledDeck();
+        SEATS.forEach((seat, idx) => {
+          const slice = deck.slice(idx * 13, (idx + 1) * 13);
+          state.hands[seat] = sortHand(slice);
+          state.hcp[seat] = calcHCP(slice);
+        });
+
+        state.hcpVerified = false;
+        state.tricksNS = 0;
+        state.tricksEW = 0;
+        state.trickNumber = 1;
+        state.currentTrick = [];
+        state.contract = null;
+        state.dummyRevealed = false;
+        state.turnSeat = null;
+        state.declarer = null;
+        state.dummy = null;
+        state.declaringSide = null;
+
+        state.phase = 'HCP_INPUT';
+        renderAll();
+        showHcpInputModal();
+      }
+
+      // --- Phase 1A: Player Inputs South's HCP to Practice Counting ---
+      function showHcpInputModal() {
+        const card = document.getElementById('phase-card');
+        card.innerHTML = `
+          <div class="text-center mb-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-1">第 1 步：計算大牌點數練習</span>
+            <h2 class="text-lg font-bold text-white">請算出下方「南家」手牌的大牌點數</h2>
+            <p class="text-xs text-slate-300 mt-1">計分標準：<strong class="text-amber-300">A = 4</strong> · <strong class="text-amber-300">K = 3</strong> · <strong class="text-amber-300">Q = 2</strong> · <strong class="text-amber-300">J = 1</strong></p>
+          </div>
+
+          <form id="hcp-form" class="space-y-3">
+            <div>
+              <label for="hcp-input" class="block text-xs text-slate-300 mb-1.5 font-medium">輸入南家大牌點數 (HCP)：</label>
+              <div class="flex gap-2">
+                <input id="hcp-input" type="number" min="0" max="37" inputmode="numeric" placeholder="例如：12" required
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-center text-lg font-bold focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg shrink-0">
+                  確認點數
+                </button>
+              </div>
+            </div>
+
+            <div id="hcp-feedback" class="hidden rounded-xl p-2.5 text-xs font-medium leading-relaxed"></div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button id="btn-hcp-hint" type="button" class="text-xs text-emerald-300 hover:text-emerald-200 underline cursor-pointer">
+                需要提示嗎？
+              </button>
+              <span class="text-[11px] text-slate-400">答對後即可查看四家點數並選擇合約</span>
+            </div>
+          </form>
+        `;
+
+        document.getElementById('phase-panel').classList.remove('hidden');
+
+        const inputEl = document.getElementById('hcp-input');
+        const feedbackEl = document.getElementById('hcp-feedback');
+        setTimeout(() => inputEl.focus(), 50);
+
+        document.getElementById('btn-hcp-hint').addEventListener('click', () => {
+          const honors = state.hands.S.filter(c => HCP_VALUE[c.rank]);
+          const counts = { A: 0, K: 0, Q: 0, J: 0 };
+          honors.forEach(c => { counts[c.rank]++; });
+          feedbackEl.className = 'rounded-xl p-2.5 text-xs font-medium leading-relaxed bg-emerald-950/90 border border-emerald-600/60 text-emerald-200';
+          feedbackEl.innerHTML = `💡 提示：你手上有 <strong>${counts.A} 張 A</strong>、<strong>${counts.K} 張 K</strong>、<strong>${counts.Q} 張 Q</strong>、<strong>${counts.J} 張 J</strong>，把它們的點數加起來看看！`;
+          feedbackEl.classList.remove('hidden');
+        });
+
+        document.getElementById('hcp-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          ensureAudio();
+          const guess = parseInt(inputEl.value, 10);
+          const actual = state.hcp.S;
+
+          if (Number.isNaN(guess)) {
+            playErrorSound();
+            feedbackEl.className = 'rounded-xl p-2.5 text-xs font-medium leading-relaxed bg-rose-950/80 border border-rose-500/60 text-rose-200 animate-shake';
+            feedbackEl.textContent = '請輸入有效的數字！';
+            feedbackEl.classList.remove('hidden');
+            return;
+          }
+
+          if (guess !== actual) {
+            playErrorSound();
+            const diffHint = guess < actual ? '你算的點數偏少囉' : '你算的點數偏多囉';
+            feedbackEl.className = 'rounded-xl p-2.5 text-xs font-medium leading-relaxed bg-rose-950/80 border border-rose-500/60 text-rose-200 animate-shake';
+            feedbackEl.textContent = `❌ 計算不正確（${diffHint}），請再數一次南家手上的 A、K、Q、J！`;
+            feedbackEl.classList.remove('hidden');
+            inputEl.select();
+            return;
+          }
+
+          // Correct!
+          playCorrectSound();
+          state.hcpVerified = true;
+
+          // Determine declaring side & declarer
+          const nsTotal = state.hcp.N + state.hcp.S;
+          const ewTotal = state.hcp.E + state.hcp.W;
+          if (nsTotal >= ewTotal) {
+            state.declaringSide = 'NS';
+            state.declarer = state.hcp.S >= state.hcp.N ? 'S' : 'N';
+          } else {
+            state.declaringSide = 'EW';
+            state.declarer = state.hcp.W >= state.hcp.E ? 'W' : 'E';
+          }
+          state.dummy = partnerOf(state.declarer);
+
+          state.phase = 'HCP_RESULT';
+          renderAll();
+          showHcpResultModal();
+        });
+      }
+
+      // --- Phase 1B: Show Verified HCP & Declarer Right ---
+      function showHcpResultModal() {
+        const nsTotal = state.hcp.N + state.hcp.S;
+        const ewTotal = state.hcp.E + state.hcp.W;
+        const userDeclares = state.declaringSide === 'NS';
+
+        const card = document.getElementById('phase-card');
+        card.innerHTML = `
+          <div class="text-center mb-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-1">✅ 計算正確！南家 ${state.hcp.S} 點</span>
+            <h2 class="text-lg font-bold text-white">${userDeclares ? '🎉 我方(南北)點數領先，取得作莊權！' : '🛡️ 敵方(東西)點數領先，我方負責防守'}</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-4 text-sm">
+            <div class="p-3 rounded-xl bg-emerald-950/80 border ${userDeclares ? 'border-amber-400' : 'border-slate-700'}">
+              <div class="text-xs text-emerald-300 mb-1">南北聯軍 (我方)</div>
+              <div class="text-2xl font-black text-amber-300">${nsTotal} <span class="text-xs font-normal text-slate-300">點</span></div>
+              <div class="text-xs text-slate-400 mt-1">南家 ${state.hcp.S} · 北家 ${state.hcp.N}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-950/50 border ${!userDeclares ? 'border-rose-400' : 'border-slate-700'}">
+              <div class="text-xs text-rose-300 mb-1">東西聯軍 (敵方)</div>
+              <div class="text-2xl font-black text-rose-300">${ewTotal} <span class="text-xs font-normal text-slate-300">點</span></div>
+              <div class="text-xs text-slate-400 mt-1">西家 ${state.hcp.W} · 東家 ${state.hcp.E}</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-300 bg-slate-800/80 rounded-lg p-2.5 mb-4 leading-relaxed">
+            本副牌由 <strong class="text-amber-300">${SEAT_NAMES[state.declarer]}</strong> 擔任莊家，
+            <strong class="text-emerald-300">${SEAT_NAMES[state.dummy]}</strong> 擔任夢家（明手）。
+            ${userDeclares ? '接下來將攤開明手手牌，請選擇王牌花色與目標合約！' : '敵方將選擇合約，隨後由我方首攻展開防守！'}
+          </p>
+
+          <button id="btn-proceed-contract" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg">
+            ${userDeclares ? '查看明手並選擇花色及合約 →' : '由敵方宣告合約 →'}
+          </button>
+        `;
+
+        document.getElementById('phase-panel').classList.remove('hidden');
+        document.getElementById('btn-proceed-contract').addEventListener('click', () => {
+          playCardSound();
+          if (userDeclares) {
+            state.phase = 'CONTRACT';
+            state.dummyRevealed = true;
+            renderAll();
+            showContractPickerModal();
+          } else {
+            chooseAIContract();
+          }
+        });
+      }
+
+      // --- Phase 2A: User Chooses Contract ---
+      function showContractPickerModal() {
+        const nsTotal = state.hcp.N + state.hcp.S;
+        const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
+        state.hands.N.concat(state.hands.S).forEach(c => { suitCounts[c.suit]++; });
+
+        let selectedSuit = 'NT';
+        if (suitCounts.S >= 8 && suitCounts.S >= suitCounts.H) selectedSuit = 'S';
+        else if (suitCounts.H >= 8) selectedSuit = 'H';
+        else if (suitCounts.D >= 9 && suitCounts.D >= suitCounts.C) selectedSuit = 'D';
+        else if (suitCounts.C >= 9) selectedSuit = 'C';
+
+        let selectedLevel = nsTotal >= 25 ? 'GAME' : 'PART';
+
+        const card = document.getElementById('phase-card');
+
+        function renderPicker() {
+          const gameTricks = selectedSuit === 'NT' ? 9 : (selectedSuit === 'S' || selectedSuit === 'H' ? 10 : 11);
+          const gameLabel = selectedSuit === 'NT' ? '3NT 成局 (9墩)' : (selectedSuit === 'S' || selectedSuit === 'H' ? `4${SUIT_INFO[selectedSuit].symbol} 成局 (10墩)` : `5${SUIT_INFO[selectedSuit].symbol} 成局 (11墩)`);
+
+          card.innerHTML = `
+            <div class="text-center mb-3">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold mb-1">第 2 步：選擇花色及合約 (南北共 ${nsTotal} 點)</span>
+              <h2 class="text-base sm:text-lg font-bold text-white">明手牌已攤開，請選擇目標與王牌</h2>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-xl p-2.5 mb-3 text-xs text-slate-300 flex items-center justify-around">
+              <span>♠ ${suitCounts.S}張</span>
+              <span class="text-rose-400">♥ ${suitCounts.H}張</span>
+              <span class="text-rose-400">♦ ${suitCounts.D}張</span>
+              <span>♣ ${suitCounts.C}張</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="text-xs text-slate-400 mb-1.5 font-medium">1. 選擇王牌花色 (8張以上配合適合當王牌)</div>
+              <div class="grid grid-cols-5 gap-1.5" id="suit-picker-grid">
+                ${['NT', 'S', 'H', 'D', 'C'].map(s => {
+                  const active = selectedSuit === s;
+                  const info = SUIT_INFO[s];
+                  return `
+                    <button type="button" data-suit="${s}" class="suit-opt py-2 rounded-xl border text-center transition cursor-pointer ${active ? 'bg-amber-500 border-amber-300 text-slate-950 font-black shadow' : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'}">
+                      <div class="text-base leading-none ${!active && (s === 'H' || s === 'D') ? 'text-rose-400' : ''}">${info.symbol}</div>
+                      <div class="text-[11px] mt-1">${info.name}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="text-xs text-slate-400 mb-1.5 font-medium">2. 選擇目標合約 (建議 25 點以上叫成局)</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-lvl="PART" class="lvl-opt p-2.5 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'PART' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                  <div class="font-bold text-xs sm:text-sm">部分分合約</div>
+                  <div class="text-[11px] opacity-85">需 7 墩 (+50)</div>
+                </button>
+                <button type="button" data-lvl="GAME" class="lvl-opt p-2.5 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'GAME' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                  <div class="font-bold text-xs sm:text-sm">成局合約</div>
+                  <div class="text-[11px] opacity-85">需 ${gameTricks} 墩 (+300)</div>
+                </button>
+                <button type="button" data-lvl="SLAM" class="lvl-opt p-2.5 rounded-xl border text-left transition cursor-pointer ${selectedLevel === 'SLAM' ? 'bg-emerald-600 border-emerald-300 text-white shadow' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                  <div class="font-bold text-xs sm:text-sm">小滿貫</div>
+                  <div class="text-[11px] opacity-85">需 12 墩 (+500)</div>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-confirm-contract" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg">
+              確定合約並開始打牌：${selectedLevel === 'PART' ? `1${SUIT_INFO[selectedSuit].symbol} (7墩)` : selectedLevel === 'GAME' ? gameLabel : `6${SUIT_INFO[selectedSuit].symbol} (12墩)`}
+            </button>
+          `;
+
+          card.querySelectorAll('.suit-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedSuit = btn.dataset.suit;
+              playCardSound();
+              renderPicker();
+            });
+          });
+
+          card.querySelectorAll('.lvl-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedLevel = btn.dataset.lvl;
+              playCardSound();
+              renderPicker();
+            });
+          });
+
+          document.getElementById('btn-confirm-contract').addEventListener('click', () => {
+            const targetTricks = selectedLevel === 'PART' ? 7 : (selectedLevel === 'SLAM' ? 12 : gameTricks);
+            const prefix = selectedLevel === 'PART' ? '1' : (selectedLevel === 'SLAM' ? '6' : (selectedSuit === 'NT' ? '3' : (selectedSuit === 'S' || selectedSuit === 'H' ? '4' : '5')));
+            const levelName = selectedLevel === 'PART' ? '部分分合約' : (selectedLevel === 'GAME' ? '成局合約' : '小滿貫');
+            state.contract = {
+              suit: selectedSuit,
+              levelType: selectedLevel,
+              levelName,
+              targetTricks,
+              label: `${prefix}${SUIT_INFO[selectedSuit].symbol}`
+            };
+            beginPlayPhase();
+          });
+        }
+
+        renderPicker();
+        document.getElementById('phase-panel').classList.remove('hidden');
+      }
+
+      // --- Phase 2B: AI Chooses Contract ---
+      function chooseAIContract() {
+        const ewTotal = state.hcp.E + state.hcp.W;
+        const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
+        state.hands.E.concat(state.hands.W).forEach(c => { suitCounts[c.suit]++; });
+
+        let suit = 'NT';
+        if (suitCounts.S >= 8 && suitCounts.S >= suitCounts.H) suit = 'S';
+        else if (suitCounts.H >= 8) suit = 'H';
+        else if (suitCounts.D >= 9 && suitCounts.D >= suitCounts.C) suit = 'D';
+        else if (suitCounts.C >= 9) suit = 'C';
+
+        let levelType = 'PART';
+        if (ewTotal >= 33) levelType = 'SLAM';
+        else if (ewTotal >= 25 && (suit === 'NT' || suit === 'S' || suit === 'H')) levelType = 'GAME';
+        else if (ewTotal >= 28 && (suit === 'C' || suit === 'D')) levelType = 'GAME';
+
+        const gameTricks = suit === 'NT' ? 9 : (suit === 'S' || suit === 'H' ? 10 : 11);
+        const targetTricks = levelType === 'PART' ? 7 : (levelType === 'SLAM' ? 12 : gameTricks);
+        const prefix = levelType === 'PART' ? '1' : (levelType === 'SLAM' ? '6' : (suit === 'NT' ? '3' : (suit === 'S' || suit === 'H' ? '4' : '5')));
+        const levelName = levelType === 'PART' ? '部分分合約' : (levelType === 'GAME' ? '成局合約' : '小滿貫');
+
+        state.contract = {
+          suit,
+          levelType,
+          levelName,
+          targetTricks,
+          label: `${prefix}${SUIT_INFO[suit].symbol}`
+        };
+
+        beginPlayPhase();
+      }
+
+      // --- Phase 3: Trick-Taking Play ---
+      function beginPlayPhase() {
+        document.getElementById('phase-panel').classList.add('hidden');
+        state.phase = 'PLAYING';
+        state.leadSeat = nextSeat(state.declarer);
+        state.turnSeat = state.leadSeat;
+        renderAll();
+        scheduleNextTurnIfAI();
+      }
+
+      function isUserControlledSeat(seat) {
+        if (state.declaringSide === 'NS') {
+          return seat === 'S' || seat === 'N';
+        }
+        return seat === 'S';
+      }
+
+      function getLegalCards(seat) {
+        const hand = state.hands[seat];
+        if (state.currentTrick.length === 0) {
+          return hand;
+        }
+        const ledSuit = state.currentTrick[0].card.suit;
+        const matching = hand.filter(c => c.suit === ledSuit);
+        return matching.length > 0 ? matching : hand;
+      }
+
+      function playCard(seat, cardId) {
+        if (state.phase !== 'PLAYING' || state.turnSeat !== seat) return;
+
+        const legal = getLegalCards(seat);
+        const card = legal.find(c => c.id === cardId);
+        if (!card) return;
+
+        state.hands[seat] = state.hands[seat].filter(c => c.id !== cardId);
+        state.currentTrick.push({ seat, card });
+        playCardSound();
+
+        if (state.trickNumber === 1 && state.currentTrick.length === 1) {
+          state.dummyRevealed = true;
+        }
+
+        if (state.currentTrick.length === 4) {
+          state.turnSeat = null;
+          renderAll();
+          state.aiTimer = setTimeout(resolveTrick, 850);
+        } else {
+          state.turnSeat = nextSeat(seat);
+          renderAll();
+          scheduleNextTurnIfAI();
+        }
+      }
+
+      function determineTrickWinner(trick, trumpSuit) {
+        let winning = trick[0];
+
+        for (let i = 1; i < trick.length; i++) {
+          const contender = trick[i];
+          const winIsTrump = trumpSuit !== 'NT' && winning.card.suit === trumpSuit;
+          const conIsTrump = trumpSuit !== 'NT' && contender.card.suit === trumpSuit;
+
+          if (conIsTrump && !winIsTrump) {
+            winning = contender;
+          } else if (conIsTrump === winIsTrump && contender.card.suit === winning.card.suit) {
+            if (RANK_VALUE[contender.card.rank] > RANK_VALUE[winning.card.rank]) {
+              winning = contender;
+            }
+          }
+        }
+        return winning.seat;
+      }
+
+      function resolveTrick() {
+        const winner = determineTrickWinner(state.currentTrick, state.contract.suit);
+        const winnerSide = sideOf(winner);
+        if (winnerSide === 'NS') state.tricksNS += 1;
+        else state.tricksEW += 1;
+
+        playTrickWinSound(winnerSide === 'NS');
+
+        state.currentTrick = [];
+
+        if (state.trickNumber >= 13) {
+          finishRound();
+          return;
+        }
+
+        state.trickNumber += 1;
+        state.leadSeat = winner;
+        state.turnSeat = winner;
+        renderAll();
+        scheduleNextTurnIfAI();
+      }
+
+      // --- Smart AI Card Play ---
+      function scheduleNextTurnIfAI() {
+        if (state.phase !== 'PLAYING' || !state.turnSeat) return;
+        if (!isUserControlledSeat(state.turnSeat)) {
+          state.aiTimer = setTimeout(() => {
+            const card = chooseAICard(state.turnSeat);
+            playCard(state.turnSeat, card.id);
+          }, 550);
+        }
+      }
+
+      function chooseAICard(seat) {
+        const legal = getLegalCards(seat);
+        const trump = state.contract.suit;
+        const mySide = sideOf(seat);
+
+        if (state.currentTrick.length === 0) {
+          const nonTrumps = legal.filter(c => c.suit !== trump);
+          const pool = nonTrumps.length > 0 ? nonTrumps : legal;
+          const aces = pool.filter(c => c.rank === 'A');
+          if (aces.length > 0) return aces[0];
+
+          const counts = {};
+          pool.forEach(c => { counts[c.suit] = (counts[c.suit] || 0) + 1; });
+          const bestSuit = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+          const suitCards = pool.filter(c => c.suit === bestSuit).sort((a, b) => RANK_VALUE[b.rank] - RANK_VALUE[a.rank]);
+          return suitCards[Math.min(suitCards.length - 1, 2)];
+        }
+
+        const currentWinnerSeat = determineTrickWinner(state.currentTrick, trump);
+        const partnerWinning = sideOf(currentWinnerSeat) === mySide;
+
+        const winningCards = legal.filter(c => {
+          const testTrick = state.currentTrick.concat([{ seat, card: c }]);
+          return determineTrickWinner(testTrick, trump) === seat;
+        });
+
+        if (partnerWinning && state.currentTrick.length === 3) {
+          return legal.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+        }
+
+        if (winningCards.length > 0 && (!partnerWinning || state.currentTrick.length < 3)) {
+          const nonTrumpWins = winningCards.filter(c => c.suit !== trump);
+          const candidates = nonTrumpWins.length > 0 ? nonTrumpWins : winningCards;
+          return candidates.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+        }
+
+        const nonTrumps = legal.filter(c => c.suit !== trump);
+        const discardPool = nonTrumps.length > 0 ? nonTrumps : legal;
+        return discardPool.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+      }
+
+      // --- Phase 4: Round Scoring & Summary ---
+      function finishRound() {
+        state.phase = 'ROUND_OVER';
+        const c = state.contract;
+        const declarerTricks = state.declaringSide === 'NS' ? state.tricksNS : state.tricksEW;
+        const diff = declarerTricks - c.targetTricks;
+        const made = diff >= 0;
+
+        let points = 0;
+        let detail = '';
+
+        if (made) {
+          const oddTricks = declarerTricks - 6;
+          let trickScore = 0;
+          if (c.suit === 'NT') {
+            trickScore = 40 + (oddTricks - 1) * 30;
+          } else if (c.suit === 'S' || c.suit === 'H') {
+            trickScore = oddTricks * 30;
+          } else {
+            trickScore = oddTricks * 20;
+          }
+          const bonus = c.levelType === 'PART' ? 50 : (c.levelType === 'GAME' ? 300 : 500);
+          points = trickScore + bonus;
+          if (state.declaringSide === 'NS') state.scoreNS += points;
+          else state.scoreEW += points;
+          detail = `達成合約！墩分 ${trickScore} + 獎分 ${bonus} = +${points} 分`;
+        } else {
+          const undertricks = Math.abs(diff);
+          points = undertricks * 50;
+          if (state.declaringSide === 'NS') state.scoreEW += points;
+          else state.scoreNS += points;
+          detail = `合約失敗（少 ${undertricks} 墩），防守方獲得 +${points} 分`;
+        }
+
+        renderAll();
+
+        const userWonRound = (made && state.declaringSide === 'NS') || (!made && state.declaringSide === 'EW');
+        const card = document.getElementById('phase-card');
+        card.innerHTML = `
+          <div class="text-center mb-3">
+            <div class="text-3xl mb-1">${userWonRound ? '🏆' : '📊'}</div>
+            <h2 class="text-xl font-black ${userWonRound ? 'text-amber-300' : 'text-rose-300'}">
+              ${made ? `合約 ${c.label} 成約！` : `合約 ${c.label} 宕 ${Math.abs(diff)} 墩`}
+            </h2>
+            <p class="text-xs text-slate-300 mt-1">${SEAT_NAMES[state.declarer]}作莊 · 目標 ${c.targetTricks} 墩 · 實際贏得 ${declarerTricks} 墩</p>
+          </div>
+
+          <div class="bg-slate-800/90 rounded-xl p-3 mb-4 text-center border border-slate-700">
+            <div class="text-sm font-semibold text-white">${detail}</div>
+            <div class="flex justify-center gap-6 mt-2.5 text-xs text-slate-300">
+              <span>我方總分：<strong class="text-amber-300 text-sm">${state.scoreNS}</strong></span>
+              <span>敵方總分：<strong class="text-rose-300 text-sm">${state.scoreEW}</strong></span>
+            </div>
+          </div>
+
+          <button id="btn-next-round" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shadow-lg">
+            🃏 進行下一副牌
+          </button>
+        `;
+
+        document.getElementById('phase-panel').classList.remove('hidden');
+        document.getElementById('btn-next-round').addEventListener('click', () => {
+          playCardSound();
+          startNewDeal(true);
+        });
+      }
+
+      // --- Rendering ---
+      function createCardHTML(card, { playable = false, disabled = false, faceDown = false, mini = false, overlap = false } = {}) {
+        if (faceDown) {
+          return `<div class="playing-card card-back ${mini ? 'card-mini' : ''} ${overlap ? 'card-overlap-h' : ''}"></div>`;
+        }
+        const info = SUIT_INFO[card.suit];
+        const cls = [
+          'playing-card',
+          info.colorClass,
+          mini ? 'card-mini' : '',
+          overlap ? 'card-overlap-h' : '',
+          playable ? 'playable' : '',
+          disabled ? 'disabled-card' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <div class="${cls}" ${playable ? `data-card-id="${card.id}"` : ''}>
+            <div class="flex flex-col items-start leading-none">
+              <span class="font-extrabold ${mini ? 'text-[11px]' : 'text-xs sm:text-sm'}">${card.rank}</span>
+              <span class="${mini ? 'text-[10px]' : 'text-[11px] sm:text-xs'}">${info.symbol}</span>
+            </div>
+            <div class="self-center ${mini ? 'text-base' : 'text-xl sm:text-2xl'} leading-none">${info.symbol}</div>
+            <div class="flex flex-col items-end leading-none rotate-180 ${mini ? 'hidden' : ''}">
+              <span class="font-extrabold text-xs sm:text-sm">${card.rank}</span>
+              <span class="text-[11px] sm:text-xs">${info.symbol}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRightSidebar() {
+        document.getElementById('side-deal-num').textContent = `第 ${state.dealNumber} 副`;
+        document.getElementById('side-dealer').textContent = SEAT_NAMES[SEATS[state.dealerIndex]];
+
+        if (state.contract) {
+          const info = SUIT_INFO[state.contract.suit];
+          document.getElementById('side-goal').textContent = `${state.contract.levelName} (${state.contract.targetTricks} 墩)`;
+          document.getElementById('side-trump').innerHTML = `<span class="${state.contract.suit === 'H' || state.contract.suit === 'D' ? 'text-rose-400' : 'text-amber-300'}">${info.symbol} ${info.name}</span>`;
+          document.getElementById('side-declarer').textContent = SEAT_NAMES[state.declarer];
+          document.getElementById('side-target-hint').textContent = `莊家需贏得 ${state.contract.targetTricks} 墩才能成約`;
+        } else {
+          document.getElementById('side-goal').textContent = '尚未決定';
+          document.getElementById('side-trump').textContent = '尚未決定';
+          document.getElementById('side-declarer').textContent = state.hcpVerified && state.declarer ? SEAT_NAMES[state.declarer] : '尚未決定';
+          document.getElementById('side-target-hint').textContent = state.hcpVerified ? '請選擇王牌花色與合約' : '完成點數計算與選約後開始計磴';
+        }
+
+        const phaseLabel = document.getElementById('side-phase-label');
+        if (state.phase === 'HCP_INPUT' || state.phase === 'HCP_RESULT') phaseLabel.textContent = '計算點數';
+        else if (state.phase === 'CONTRACT') phaseLabel.textContent = '叫牌 / 選約';
+        else if (state.phase === 'PLAYING') phaseLabel.textContent = '打牌進行中';
+        else phaseLabel.textContent = '本副結算';
+
+        document.getElementById('tricks-ew').textContent = state.tricksEW;
+        document.getElementById('tricks-ns').textContent = state.tricksNS;
+
+        // Render 13 horizontal bars: top bars fill for EW, bottom bars fill for NS
+        const barsContainer = document.getElementById('trick-stack-bars');
+        let barsHtml = '';
+        for (let i = 0; i < 13; i++) {
+          const isEW = i < state.tricksEW;
+          const isNS = i >= (13 - state.tricksNS);
+          let barClass = 'bg-slate-700/70 border-slate-600/80';
+          if (isEW) barClass = 'bg-rose-500 border-rose-300 shadow-sm';
+          else if (isNS) barClass = 'bg-amber-400 border-amber-200 shadow-sm';
+
+          barsHtml += `<div class="h-3 w-full rounded border transition-all duration-300 ${barClass}"></div>`;
+        }
+        barsContainer.innerHTML = barsHtml;
+      }
+
+      function renderAll() {
+        document.getElementById('deal-num').textContent = state.dealNumber;
+        document.getElementById('score-ns').textContent = state.scoreNS;
+        document.getElementById('score-ew').textContent = state.scoreEW;
+
+        SEATS.forEach(s => {
+          document.getElementById(`hcp-${s}`).textContent = state.hcpVerified ? state.hcp[s] : '?';
+          const badge = document.getElementById(`badge-${s}`);
+          badge.classList.toggle('active-turn-ring', state.phase === 'PLAYING' && state.turnSeat === s);
+
+          const roleEl = document.getElementById(`role-${s}`);
+          if (state.hcpVerified && state.declarer === s) {
+            roleEl.textContent = '莊家';
+            roleEl.classList.remove('hidden');
+          } else if (state.hcpVerified && state.dummy === s) {
+            roleEl.textContent = '夢家';
+            roleEl.classList.remove('hidden');
+          } else {
+            roleEl.classList.add('hidden');
+          }
+        });
+        document.getElementById('hcp-ns-total').textContent = state.hcpVerified ? (state.hcp.N + state.hcp.S) : '?';
+        document.getElementById('count-W').textContent = state.hands.W.length;
+        document.getElementById('count-E').textContent = state.hands.E.length;
+
+        const trumpInd = document.getElementById('trump-indicator');
+        if (state.contract) {
+          const info = SUIT_INFO[state.contract.suit];
+          trumpInd.innerHTML = `<span class="${state.contract.suit === 'H' || state.contract.suit === 'D' ? 'text-rose-400' : 'text-amber-300'}">${info.symbol}</span>`;
+        } else {
+          trumpInd.textContent = '-';
+        }
+
+        document.getElementById('trick-num').textContent = state.trickNumber;
+
+        const statusEl = document.getElementById('status-banner');
+        if (state.phase === 'HCP_INPUT') {
+          statusEl.textContent = '請計算南家手牌的大牌點數 (A=4, K=3, Q=2, J=1)';
+        } else if (state.phase === 'HCP_RESULT') {
+          statusEl.textContent = '點數計算正確！請確認雙方點數與莊家';
+        } else if (state.phase === 'CONTRACT') {
+          statusEl.textContent = '請選擇王牌花色與目標合約';
+        } else if (state.phase === 'PLAYING') {
+          if (state.turnSeat === 'S') {
+            statusEl.textContent = '輪到你 (南家) 出牌！請點擊發亮的合法手牌';
+          } else if (state.turnSeat === 'N' && state.declaringSide === 'NS') {
+            statusEl.textContent = '輪到夢家 (北家) 出牌！請點擊北家的合法手牌';
+          } else if (state.turnSeat) {
+            statusEl.textContent = `等待 ${SEAT_NAMES[state.turnSeat]} 思考出牌...`;
+          } else {
+            statusEl.textContent = '結算本墩勝負...';
+          }
+        } else {
+          statusEl.textContent = '本副牌結束';
+        }
+
+        renderSouthHand();
+        renderNorthHand();
+        renderSideHand('W');
+        renderSideHand('E');
+        renderRightSidebar();
+
+        SEATS.forEach(s => {
+          const slot = document.getElementById(`trick-${s}`);
+          const played = state.currentTrick.find(t => t.seat === s);
+          if (played) {
+            slot.innerHTML = createCardHTML(played.card);
+          } else {
+            slot.innerHTML = `<span class="text-[11px] text-white/30">${SEAT_NAMES[s].replace('家', '')}</span>`;
+          }
+        });
+      }
+
+      function renderSouthHand() {
+        const container = document.getElementById('hand-S');
+        const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === 'S';
+        const legalIds = isMyTurn ? new Set(getLegalCards('S').map(c => c.id)) : new Set();
+
+        container.innerHTML = state.hands.S.map(c => {
+          const playable = isMyTurn && legalIds.has(c.id);
+          const disabled = isMyTurn && !legalIds.has(c.id);
+          return createCardHTML(c, { playable, disabled, overlap: true });
+        }).join('');
+
+        if (isMyTurn) {
+          container.querySelectorAll('.playable').forEach(el => {
+            el.addEventListener('click', () => playCard('S', el.dataset.cardId));
+          });
+        }
+      }
+
+      function renderNorthHand() {
+        const container = document.getElementById('hand-N');
+        const isDummyVisible = (state.declaringSide === 'NS' && state.dummyRevealed) || (state.dummy === 'N' && state.dummyRevealed) || state.phase === 'ROUND_OVER';
+        const isNorthTurn = state.phase === 'PLAYING' && state.turnSeat === 'N' && state.declaringSide === 'NS';
+        const legalIds = isNorthTurn ? new Set(getLegalCards('N').map(c => c.id)) : new Set();
+
+        container.innerHTML = state.hands.N.map(c => {
+          if (!isDummyVisible) {
+            return createCardHTML(c, { faceDown: true, mini: true, overlap: true });
+          }
+          const playable = isNorthTurn && legalIds.has(c.id);
+          const disabled = isNorthTurn && !legalIds.has(c.id);
+          return createCardHTML(c, { playable, disabled, mini: !isNorthTurn, overlap: true });
+        }).join('');
+
+        if (isNorthTurn) {
+          container.querySelectorAll('.playable').forEach(el => {
+            el.addEventListener('click', () => playCard('N', el.dataset.cardId));
+          });
+        }
+      }
+
+      function renderSideHand(seat) {
+        const container = document.getElementById(`hand-${seat}`);
+        const isDummyVisible = (state.dummy === seat && state.dummyRevealed) || state.phase === 'ROUND_OVER';
+        const cards = state.hands[seat];
+
+        if (!isDummyVisible) {
+          const shown = Math.min(cards.length, 6);
+          let html = '';
+          for (let i = 0; i < shown; i++) {
+            html += `<div class="w-10 h-5 rounded bg-blue-800 border border-slate-200/80 -mt-2.5 first:mt-0 shadow"></div>`;
+          }
+          container.innerHTML = html;
+        } else {
+          container.innerHTML = `<div class="flex flex-wrap justify-center gap-1 max-w-[120px]">` +
+            cards.map(c => {
+              const info = SUIT_INFO[c.suit];
+              return `<span class="px-1.5 py-0.5 rounded bg-white text-[11px] font-bold ${info.colorClass} shadow">${info.symbol}${c.rank}</span>`;
+            }).join('') + `</div>`;
+        }
+      }
+
+      // --- UI Event Bindings ---
+      document.getElementById('btn-new-deal').addEventListener('click', () => {
+        ensureAudio();
+        playCardSound();
+        startNewDeal(true);
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? '🔊 音效開' : '🔇 靜音';
+        if (soundEnabled) {
+          ensureAudio();
+          playCardSound();
+        }
+      });
+
+      const rulesModal = document.getElementById('rules-modal');
+      document.getElementById('btn-rules').addEventListener('click', () => {
+        rulesModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-rules').addEventListener('click', () => {
+        rulesModal.classList.add('hidden');
+      });
+      document.getElementById('btn-close-rules-2').addEventListener('click', () => {
+        rulesModal.classList.add('hidden');
+      });
+      rulesModal.addEventListener('click', (e) => {
+        if (e.target === rulesModal) rulesModal.classList.add('hidden');
+      });
+
+      window.addEventListener('load', () => {
+        startNewDeal(false);
+      });
+    })();
+  </script>
+</body>
+</html>
