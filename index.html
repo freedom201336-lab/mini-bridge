@@ -698,6 +698,27 @@
       background: #fbbf24;
       border-color: #fde68a;
     }
+    .trick-threshold-line {
+      position: relative;
+      height: 0;
+      border-top: 2px dashed #38bdf8;
+      margin: 3px 0;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+    .trick-threshold-tag {
+      position: absolute;
+      right: 0;
+      top: -9px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
 
     /* Modal Form & Buttons inside #phase-card */
     .pill-tag {
@@ -1899,8 +1920,15 @@
         document.getElementById('tricks-ns').textContent = state.tricksNS;
 
         const barsContainer = document.getElementById('trick-stack-bars');
+        const splitIdx = state.contract
+          ? (state.declaringSide === 'NS' ? (13 - state.contract.targetTricks) : state.contract.targetTricks)
+          : -1;
         let barsHtml = '';
         for (let i = 0; i < 13; i++) {
+          if (i === splitIdx) {
+            const arrow = state.declaringSide === 'NS' ? '▼' : '▲';
+            barsHtml += `<div class="trick-threshold-line"><span class="trick-threshold-tag">${arrow} 勝線 ${state.contract.targetTricks}墩</span></div>`;
+          }
           const isEW = i < state.tricksEW;
           const isNS = i >= (13 - state.tricksNS);
           let cls = 'trick-bar';
