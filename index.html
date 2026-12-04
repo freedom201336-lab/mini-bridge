@@ -1394,14 +1394,19 @@
 
           const nsTotal = state.hcp.N + state.hcp.S;
           const ewTotal = state.hcp.E + state.hcp.W;
-          if (nsTotal >= ewTotal) {
+          if (nsTotal === ewTotal) {
+            state.declaringSide = null;
+            state.declarer = null;
+            state.dummy = null;
+          } else if (nsTotal > ewTotal) {
             state.declaringSide = 'NS';
             state.declarer = state.hcp.S >= state.hcp.N ? 'S' : 'N';
+            state.dummy = partnerOf(state.declarer);
           } else {
             state.declaringSide = 'EW';
             state.declarer = state.hcp.W >= state.hcp.E ? 'W' : 'E';
+            state.dummy = partnerOf(state.declarer);
           }
-          state.dummy = partnerOf(state.declarer);
 
           state.phase = 'HCP_RESULT';
           renderAll();
@@ -1412,9 +1417,47 @@
       function showHcpResultModal() {
         const nsTotal = state.hcp.N + state.hcp.S;
         const ewTotal = state.hcp.E + state.hcp.W;
+        const isTie = nsTotal === ewTotal;
         const userDeclares = state.declaringSide === 'NS';
 
         const card = document.getElementById('phase-card');
+        if (isTie) {
+          card.innerHTML = `
+            <div style="text-align:center;">
+              <span class="pill-tag pill-tag-green">✅ 計算正確！南家 ${state.hcp.S} 點</span>
+              <h2 style="margin:4px 0;font-size:17px;font-weight:700;color:#fcd34d;">⚖️ 雙方皆為 20 點！依規則重新發牌</h2>
+            </div>
+
+            <div class="hcp-compare-grid">
+              <div class="hcp-team-card winner-ns">
+                <div style="font-size:12px;color:#6ee7b7;">南北聯軍 (我方)</div>
+                <div style="font-size:22px;font-weight:900;color:#fcd34d;">${nsTotal} <span style="font-size:12px;font-weight:400;color:#cbd5e1;">點</span></div>
+                <div style="font-size:11px;color:#94a3b8;">南家 ${state.hcp.S} · 北家 ${state.hcp.N}</div>
+              </div>
+              <div class="hcp-team-card ew winner-ew">
+                <div style="font-size:12px;color:#fda4af;">東西聯軍 (敵方)</div>
+                <div style="font-size:22px;font-weight:900;color:#fda4af;">${ewTotal} <span style="font-size:12px;font-weight:400;color:#cbd5e1;">點</span></div>
+                <div style="font-size:11px;color:#94a3b8;">西家 ${state.hcp.W} · 東家 ${state.hcp.E}</div>
+              </div>
+            </div>
+
+            <p style="font-size:12px;color:#cbd5e1;background:rgba(30,41,59,0.85);border-radius:10px;padding:10px;margin:0 0 12px;">
+              南北聯軍與東西聯軍大牌點數同為 <strong>20 點</strong>，依迷你橋牌規則本副不作莊，請重新發牌！
+            </p>
+
+            <button id="btn-redeal-tie" type="button" class="btn-primary btn-full">
+              🃏 立即重新發牌
+            </button>
+          `;
+
+          setPhaseModalOpen(true);
+          document.getElementById('btn-redeal-tie').addEventListener('click', () => {
+            playCardSound();
+            startNewDeal(false);
+          });
+          return;
+        }
+
         card.innerHTML = `
           <div style="text-align:center;">
             <span class="pill-tag pill-tag-green">✅ 計算正確！南家 ${state.hcp.S} 點</span>
