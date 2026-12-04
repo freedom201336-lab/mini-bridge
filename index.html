@@ -497,6 +497,39 @@
       .card-overlap-h:first-child { margin-left: 0; }
     }
 
+
+    .playing-card.card-side {
+      width: 78px;
+      height: 50px;
+      padding: 3px 6px;
+      border-radius: 7px;
+      margin-top: -25px;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .playing-card.card-side:first-child {
+      margin-top: 0;
+    }
+    .card-side-corner {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      line-height: 1;
+    }
+    .card-side-center {
+      align-self: center;
+      font-size: 16px;
+      line-height: 1;
+      margin-top: 6px;
+    }
+    .card-mob-overlap {
+      margin-left: -14px;
+    }
+    .card-mob-overlap:first-child {
+      margin-left: 0;
+    }
+
     .card-mini {
       width: 30px;
       height: 44px;
@@ -868,6 +901,160 @@
       color: #ffffff;
     }
 
+
+    /* Play Evaluation UI */
+    .eval-select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(6, 78, 59, 0.85);
+      border: 1px solid rgba(4, 120, 87, 0.7);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .eval-select:focus { border-color: #fbbf24; }
+    .eval-toast {
+      margin-bottom: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+      line-height: 1.4;
+      animation: popIn 0.18s ease-out forwards;
+    }
+    .eval-toast.good {
+      background: rgba(6, 78, 59, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #a7f3d0;
+    }
+    .eval-toast.tip {
+      background: rgba(120, 53, 15, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+    }
+    .eval-toast.warn {
+      background: rgba(136, 19, 55, 0.9);
+      border: 1px solid rgba(251, 113, 133, 0.7);
+      color: #fecdd3;
+    }
+    .eval-review-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      text-align: left;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .eval-item {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .eval-item.good { background: rgba(6, 78, 59, 0.45); border-left: 3px solid #34d399; color: #d1fae5; }
+    .eval-item.tip { background: rgba(120, 53, 15, 0.45); border-left: 3px solid #fbbf24; color: #fef3c7; }
+    .eval-item.warn { background: rgba(136, 19, 55, 0.45); border-left: 3px solid #fb7185; color: #ffe4e6; }
+    @media (max-width: 639px) {
+      .eval-select { padding: 4px 6px; font-size: 11px; }
+      .eval-toast { font-size: 11px; padding: 4px 8px; margin-bottom: 4px; }
+    }
+
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary:hover { background: #334155; }
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+    .hist-table th {
+      background: rgba(6, 78, 59, 0.7);
+      color: #a7f3d0;
+      padding: 6px 4px;
+      font-weight: 700;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+    }
+    .hist-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .hist-card-chip {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .hist-card-win {
+      box-shadow: 0 0 0 2px #fbbf24;
+    }
+
+
+    /* Replay Controls Bar */
+    .replay-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      max-width: 480px;
+      width: 100%;
+    }
+    .btn-replay {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-replay:hover:not(:disabled) { background: #334155; border-color: #fbbf24; }
+    .btn-replay:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-replay-exit {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f59e0b;
+      border: none;
+      color: #020617;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .replay-win-slot {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.6) !important;
+      border-radius: 8px;
+    }
+
     /* Rules Modal */
     .rules-modal {
       position: fixed;
@@ -979,6 +1166,12 @@
         </div>
       </div>
 
+      <select id="eval-mode-select" class="eval-select" aria-label="遊玩評比模式" title="遊玩評比提示設定">
+        <option value="off" selected>💡 評比：不提示</option>
+        <option value="instant">💡 評比：馬上提示</option>
+        <option value="post">💡 評比：局後提示</option>
+      </select>
+
       <button id="btn-sound" type="button" class="btn-header" title="切換音效">
         🔊 <span class="sm-inline">音效開</span>
       </button>
@@ -1051,6 +1244,14 @@
           <div id="status-banner" class="status-banner">
             請計算南家手牌的大牌點數 (HCP)
           </div>
+          <div id="replay-bar" class="replay-bar hidden">
+            <button id="btn-replay-prev" type="button" class="btn-replay">◀ 上一墩</button>
+            <span id="replay-label" style="font-size:12px;font-weight:700;color:#fcd34d;min-width:95px;text-align:center;">第 1 / 13 墩</span>
+            <button id="btn-replay-next" type="button" class="btn-replay">下一墩 ▶</button>
+            <button id="btn-replay-exit" type="button" class="btn-replay-exit">返回結算</button>
+            <div style="width:100%;text-align:center;font-size:11px;color:#94a3b8;" id="replay-meta">可用滑鼠滾輪或按鈕切換各墩</div>
+          </div>
+          <div id="eval-toast" class="eval-toast hidden"></div>
 
           <div id="trick-area" class="trick-area">
             <div></div>
@@ -1191,6 +1392,39 @@
     </div>
   </div>
 
+
+  <!-- Play History Modal -->
+  <div id="history-modal" class="rules-modal hidden">
+    <div class="rules-box" style="max-width:560px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #334155;">
+        <div>
+          <h2 style="margin:0;font-size:17px;font-weight:700;color:#fcd34d;">📜 本局各家出牌情形</h2>
+          <div id="hist-subtitle" style="font-size:12px;color:#94a3b8;margin-top:2px;"></div>
+        </div>
+        <button id="btn-close-history" type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
+      </div>
+      <div style="max-height:58vh;overflow-y:auto;border:1px solid #334155;border-radius:10px;">
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>墩</th>
+              <th>北</th>
+              <th>東</th>
+              <th>南</th>
+              <th>西</th>
+              <th>贏家</th>
+            </tr>
+          </thead>
+          <tbody id="hist-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:11px;color:#94a3b8;">黃框標示為該墩最大贏牌</span>
+        <button id="btn-close-history-2" type="button" class="btn-primary" style="padding:8px 16px;">返回結算</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1277,7 +1511,12 @@
         currentTrick: [],
         leadSeat: null,
         turnSeat: null,
-        aiTimer: null
+        aiTimer: null,
+        evalMode: 'off',
+        playLog: [],
+        trickHistory: [],
+        trickStartHands: null,
+        replayIndex: 0
       };
 
       function partnerOf(seat) { return { N: 'S', S: 'N', E: 'W', W: 'E' }[seat]; }
@@ -1340,6 +1579,12 @@
         state.declarer = null;
         state.dummy = null;
         state.declaringSide = null;
+        state.playLog = [];
+        state.trickHistory = [];
+        state.trickStartHands = null;
+        state.replayIndex = 0;
+        document.getElementById('replay-bar').classList.add('hidden');
+        hideEvalToast();
 
         state.phase = 'HCP_INPUT';
         renderAll();
@@ -1684,12 +1929,188 @@
         return matching.length > 0 ? matching : hand;
       }
 
+
+      function cardLabel(c) {
+        return SUIT_INFO[c.suit].symbol + c.rank;
+      }
+
+      function hideEvalToast() {
+        const toast = document.getElementById('eval-toast');
+        if (toast) toast.classList.add('hidden');
+      }
+
+      function showEvalToast(entry) {
+        const toast = document.getElementById('eval-toast');
+        if (!toast || state.evalMode !== 'instant') return;
+        const icon = entry.rating === 'good' ? '✅' : (entry.rating === 'tip' ? '💡' : '⚠️');
+        toast.className = `eval-toast ${entry.rating}`;
+        toast.innerHTML = `${icon} <strong>${SEAT_NAMES[entry.seat]}出 ${cardLabel(entry.chosen)}</strong>：${entry.message}`;
+      }
+
+      function evaluateUserPlay(seat, chosenCard) {
+        const legal = getLegalCards(seat);
+        if (legal.length <= 1) return;
+
+        const trump = state.contract.suit;
+        const mySide = sideOf(seat);
+        const isDeclarerSide = mySide === state.declaringSide;
+        const sortedAsc = legal.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank]);
+        const lowestCard = sortedAsc[0];
+
+        let rating = 'good';
+        let recommended = chosenCard;
+        let message = '出牌合理！';
+
+        if (state.currentTrick.length === 0) {
+          // Leading a trick
+          const nonTrumps = legal.filter(c => c.suit !== trump);
+          const aces = legal.filter(c => c.rank === 'A');
+          const oppHasTrump = trump !== 'NT' && SEATS.some(s => sideOf(s) !== mySide && state.hands[s].some(c => c.suit === trump));
+
+          if (isDeclarerSide) {
+            if (trump !== 'NT' && chosenCard.suit === trump && oppHasTrump) {
+              rating = 'good';
+              message = '主動清王牌，避免敵方王吃你的大牌！';
+            } else if (chosenCard.rank === 'A') {
+              rating = 'good';
+              message = '兌現確定贏墩（A），節奏穩健！';
+            } else if (trump !== 'NT' && oppHasTrump && legal.some(c => c.suit === trump && RANK_VALUE[c.rank] >= 12) && chosenCard.suit !== trump && chosenCard.rank !== 'A') {
+              const highTrump = legal.filter(c => c.suit === trump).sort((a, b) => RANK_VALUE[b.rank] - RANK_VALUE[a.rank])[0];
+              rating = 'tip';
+              recommended = highTrump;
+              message = `敵方還有王牌，可考慮先出 ${cardLabel(highTrump)} 清王牌再打其他花色。`;
+            } else if (aces.length > 0 && RANK_VALUE[chosenCard.rank] < 10) {
+              rating = 'tip';
+              recommended = aces[0];
+              message = `手上有 ${cardLabel(aces[0])} 可先兌現贏墩，或維持長門建立贏墩。`;
+            } else {
+              rating = 'good';
+              message = '首引選擇合理，繼續建立贏墩！';
+            }
+          } else {
+            // Defender leading
+            if (trump !== 'NT' && chosenCard.suit === trump && nonTrumps.length > 0) {
+              rating = 'tip';
+              recommended = aces[0] || nonTrumps[0];
+              message = `防守時通常避免主動幫莊家清王牌，建議改引旁門花色（如 ${cardLabel(recommended)}）。`;
+            } else if (chosenCard.rank === 'A') {
+              rating = 'good';
+              message = '先拿確定贏墩並觀察夢家牌型，防守穩健！';
+            } else {
+              const suitCount = legal.filter(c => c.suit === chosenCard.suit).length;
+              if (suitCount <= 2 && RANK_VALUE[chosenCard.rank] >= 12 && RANK_VALUE[chosenCard.rank] <= 13) {
+                rating = 'warn';
+                const longSuitPool = nonTrumps.length > 0 ? nonTrumps : legal;
+                const counts = {};
+                longSuitPool.forEach(c => { counts[c.suit] = (counts[c.suit] || 0) + 1; });
+                const bestSuit = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+                const bestCard = longSuitPool.filter(c => c.suit === bestSuit).sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+                recommended = bestCard;
+                message = `短門孤張 K/Q 容易送墩給莊家，防守首引建議改出長門（如 ${cardLabel(bestCard)}）。`;
+              } else {
+                rating = 'good';
+                message = '防守首引合理！';
+              }
+            }
+          }
+        } else {
+          // Following or discarding
+          const currentWinnerSeat = determineTrickWinner(state.currentTrick, trump);
+          const partnerWinning = sideOf(currentWinnerSeat) === mySide;
+          const winningCards = legal.filter(c => {
+            const testTrick = state.currentTrick.concat([{ seat, card: c }]);
+            return determineTrickWinner(testTrick, trump) === seat;
+          });
+
+          if (partnerWinning) {
+            if (state.currentTrick.length === 3 && chosenCard.id !== lowestCard.id && RANK_VALUE[chosenCard.rank] >= 11) {
+              rating = 'warn';
+              recommended = lowestCard;
+              message = `同伴已確定贏得這墩，第 4 家應出最小牌（${cardLabel(lowestCard)}）保留大牌！`;
+            } else if (state.currentTrick.length < 3 && RANK_VALUE[chosenCard.rank] >= 12 && winningCards.some(c => c.id === chosenCard.id)) {
+              rating = 'warn';
+              recommended = lowestCard;
+              message = `同伴目前暫時領先，建議先跟小牌（${cardLabel(lowestCard)}），別蓋掉同伴的大牌。`;
+            } else {
+              rating = 'good';
+              message = '配合同伴跟小牌，保留大牌實力！';
+            }
+          } else {
+            // Opponent currently winning
+            if (winningCards.length > 0) {
+              const nonTrumpWins = winningCards.filter(c => c.suit !== trump);
+              const winPool = nonTrumpWins.length > 0 ? nonTrumpWins : winningCards;
+              const cheapestWin = winPool.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+              const chosenWins = winningCards.some(c => c.id === chosenCard.id);
+
+              if (state.currentTrick.length === 3) {
+                if (!chosenWins) {
+                  rating = 'warn';
+                  recommended = cheapestWin;
+                  message = `你是最後一家，出 ${cardLabel(cheapestWin)} 就能低價贏下這墩！`;
+                } else if (RANK_VALUE[chosenCard.rank] - RANK_VALUE[cheapestWin.rank] >= 2 || (chosenCard.suit === trump && cheapestWin.suit !== trump)) {
+                  rating = 'tip';
+                  recommended = cheapestWin;
+                  message = `最後一家贏墩只需出最小的贏牌 ${cardLabel(cheapestWin)}，可省下 ${cardLabel(chosenCard)}！`;
+                } else {
+                  rating = 'good';
+                  message = '精準以最小贏牌拿下這墩！';
+                }
+              } else if (state.currentTrick.length === 2 && !chosenWins && RANK_VALUE[cheapestWin.rank] >= 11) {
+                rating = 'tip';
+                recommended = cheapestWin;
+                message = `第三家通常「出高牌」（如 ${cardLabel(cheapestWin)}）來爭取贏墩或逼出對手大牌。`;
+              } else {
+                rating = 'good';
+                message = chosenWins ? '積極爭取贏墩，出牌正確！' : '跟牌合理！';
+              }
+            } else {
+              // Cannot win
+              const nonTrumps = legal.filter(c => c.suit !== trump);
+              const bestDiscard = (nonTrumps.length > 0 ? nonTrumps : sortedAsc).slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+              if (chosenCard.id !== bestDiscard.id && (RANK_VALUE[chosenCard.rank] >= 12 || (chosenCard.suit === trump && nonTrumps.length > 0))) {
+                rating = 'warn';
+                recommended = bestDiscard;
+                message = `這墩無法贏牌，建議墊最小的 ${cardLabel(bestDiscard)}，避免浪費大牌或王牌！`;
+              } else {
+                rating = 'good';
+                message = '墊小牌保留大牌，處理正確！';
+              }
+            }
+          }
+        }
+
+        const entry = {
+          trickNumber: state.trickNumber,
+          seat,
+          chosen: chosenCard,
+          recommended,
+          rating,
+          message
+        };
+        state.playLog.push(entry);
+        showEvalToast(entry);
+      }
+
       function playCard(seat, cardId) {
         if (state.phase !== 'PLAYING' || state.turnSeat !== seat) return;
 
         const legal = getLegalCards(seat);
         const card = legal.find(c => c.id === cardId);
         if (!card) return;
+
+        if (state.currentTrick.length === 0) {
+          state.trickStartHands = {
+            N: state.hands.N.slice(),
+            E: state.hands.E.slice(),
+            S: state.hands.S.slice(),
+            W: state.hands.W.slice()
+          };
+        }
+
+        if (isUserControlledSeat(seat)) {
+          evaluateUserPlay(seat, card);
+        }
 
         state.hands[seat] = state.hands[seat].filter(c => c.id !== cardId);
         state.currentTrick.push({ seat, card });
@@ -1734,6 +2155,13 @@
         if (winnerSide === 'NS') state.tricksNS += 1;
         else state.tricksEW += 1;
 
+        state.trickHistory.push({
+          trickNumber: state.trickNumber,
+          leadSeat: state.leadSeat,
+          winner,
+          plays: state.currentTrick.slice(),
+          handsBefore: state.trickStartHands
+        });
         playTrickWinSound(winnerSide === 'NS');
         state.currentTrick = [];
 
@@ -1800,6 +2228,98 @@
         return discardPool.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
       }
 
+
+      function openHistoryModal() {
+        if (state.trickHistory.length === 0) return;
+        state.phase = 'REPLAY';
+        state.replayIndex = 0;
+        setPhaseModalOpen(false);
+        renderReplayView();
+      }
+
+      function exitReplayToSummary() {
+        state.phase = 'ROUND_OVER';
+        document.getElementById('replay-bar').classList.add('hidden');
+        hideEvalToast();
+        SEATS.forEach(seat => {
+          const slot = document.getElementById(`trick-${seat}`);
+          if (slot) slot.classList.remove('replay-win-slot');
+        });
+        renderAll();
+        setPhaseModalOpen(true);
+      }
+
+      function stepReplay(delta) {
+        if (state.phase !== 'REPLAY') return;
+        const nextIdx = Math.max(0, Math.min(state.trickHistory.length - 1, state.replayIndex + delta));
+        if (nextIdx !== state.replayIndex) {
+          state.replayIndex = nextIdx;
+          playCardSound();
+          renderReplayView();
+        }
+      }
+
+      function renderReplayView() {
+        const t = state.trickHistory[state.replayIndex];
+        if (!t) return;
+
+        document.getElementById('replay-bar').classList.remove('hidden');
+        document.getElementById('replay-label').textContent = `第 ${t.trickNumber} / ${state.trickHistory.length} 墩`;
+        document.getElementById('btn-replay-prev').disabled = state.replayIndex === 0;
+        document.getElementById('btn-replay-next').disabled = state.replayIndex === state.trickHistory.length - 1;
+        document.getElementById('replay-meta').textContent =
+          `首引：${SEAT_NAMES[t.leadSeat]} · 贏家：${SEAT_NAMES[t.winner]}（可用滾輪或按鈕切換）`;
+
+        document.getElementById('status-banner').textContent =
+          `出牌復盤：第 ${t.trickNumber} 墩（合約 ${state.contract.label} · ${SEAT_NAMES[state.declarer]}作莊）`;
+        document.getElementById('trick-num').textContent = t.trickNumber;
+
+        // Render handsBefore on all 4 seats face-up
+        const hN = document.getElementById('hand-N');
+        hN.innerHTML = t.handsBefore.N.map(c => createCardHTML(c, { overlap: true })).join('');
+        const hS = document.getElementById('hand-S');
+        hS.innerHTML = t.handsBefore.S.map(c => createCardHTML(c, { overlap: true })).join('');
+
+        ['W', 'E'].forEach(seat => {
+          document.getElementById(`hand-${seat}`).innerHTML =
+            t.handsBefore[seat].map(c => createSideCardHTML(c, false)).join('');
+          const mob = document.getElementById(`hand-${seat}-mob`);
+          if (mob) {
+            mob.innerHTML = t.handsBefore[seat].map(c => {
+              const html = createCardHTML(c, { mini: true, overlap: false });
+              return html.replace('playing-card ', 'playing-card card-mob-overlap ');
+            }).join('');
+          }
+        });
+
+        // Render trick cards in center with winner highlight
+        SEATS.forEach(seat => {
+          const slot = document.getElementById(`trick-${seat}`);
+          const played = t.plays.find(p => p.seat === seat);
+          slot.classList.toggle('replay-win-slot', t.winner === seat);
+          if (played) {
+            slot.innerHTML = createCardHTML(played.card);
+          } else {
+            slot.textContent = SEAT_NAMES[seat].replace('家', '');
+          }
+        });
+
+        // Show per-trick evaluation in #eval-toast
+        const evals = state.playLog.filter(e => e.trickNumber === t.trickNumber);
+        const toast = document.getElementById('eval-toast');
+        if (evals.length > 0) {
+          const worst = evals.find(e => e.rating === 'warn') || evals.find(e => e.rating === 'tip') || evals[0];
+          toast.className = `eval-toast ${worst.rating}`;
+          toast.innerHTML = evals.map(e => {
+            const icon = e.rating === 'good' ? '✅' : (e.rating === 'tip' ? '💡' : '⚠️');
+            return `<div>${icon} <strong>${SEAT_NAMES[e.seat]}出 ${cardLabel(e.chosen)}</strong>：${e.message}</div>`;
+          }).join('');
+        } else {
+          toast.className = 'eval-toast good';
+          toast.innerHTML = `ℹ️ 第 ${t.trickNumber} 墩為系統自動跟牌或唯一合法出牌`;
+        }
+      }
+
       function finishRound() {
         state.phase = 'ROUND_OVER';
         const c = state.contract;
@@ -1832,6 +2352,30 @@
 
         renderAll();
 
+        hideEvalToast();
+        let evalReviewHtml = '';
+        if (state.evalMode === 'post' && state.playLog.length > 0) {
+          const warnCount = state.playLog.filter(e => e.rating === 'warn').length;
+          const tipCount = state.playLog.filter(e => e.rating === 'tip').length;
+          const goodCount = state.playLog.filter(e => e.rating === 'good').length;
+          const grade = warnCount === 0 && tipCount <= 1 ? 'A（表現優異！）' : (warnCount <= 1 ? 'B（穩健，仍有進步空間）' : 'C（建議留意關鍵手牌）');
+          const noteworthy = state.playLog.filter(e => e.rating !== 'good');
+          const itemsToShow = noteworthy.length > 0 ? noteworthy : state.playLog.slice(0, 3);
+          evalReviewHtml = `
+            <div class="eval-review-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#fcd34d;">
+                <span>💡 本局遊玩評比：${grade}</span>
+                <span style="font-size:11px;font-weight:500;color:#94a3b8;">佳 ${goodCount} · 建議 ${tipCount} · 失誤 ${warnCount}</span>
+              </div>
+              ${noteworthy.length === 0 ? '<div class="eval-item good">🎉 本局所有關鍵出牌都非常合理，沒有明顯失誤！</div>' : ''}
+              ${itemsToShow.map(e => {
+                const icon = e.rating === 'good' ? '✅' : (e.rating === 'tip' ? '💡' : '⚠️');
+                return `<div class="eval-item ${e.rating}">${icon} <strong>第${e.trickNumber}墩(${SEAT_NAMES[e.seat]})</strong> 出 ${cardLabel(e.chosen)}：${e.message}</div>`;
+              }).join('')}
+            </div>
+          `;
+        }
+
         const userWonRound = (made && state.declaringSide === 'NS') || (!made && state.declaringSide === 'EW');
         const card = document.getElementById('phase-card');
         card.innerHTML = `
@@ -1843,24 +2387,53 @@
             <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">${SEAT_NAMES[state.declarer]}作莊 · 目標 ${c.targetTricks} 墩 · 實際贏得 ${declarerTricks} 墩</p>
           </div>
 
-          <div style="background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:14px;text-align:center;">
+          <div style="background:rgba(30,41,59,0.9);border:1px solid #334155;border-radius:12px;padding:10px 12px;margin-bottom:12px;text-align:center;">
             <div style="font-size:13px;font-weight:600;color:#fff;">${detail}</div>
-            <div style="display:flex;justify-content:center;gap:24px;margin-top:8px;font-size:12px;color:#cbd5e1;">
+            <div style="display:flex;justify-content:center;gap:24px;margin-top:6px;font-size:12px;color:#cbd5e1;">
               <span>我方總分：<strong style="color:#fcd34d;font-size:14px;">${state.scoreNS}</strong></span>
               <span>敵方總分：<strong style="color:#fda4af;font-size:14px;">${state.scoreEW}</strong></span>
             </div>
           </div>
 
-          <button id="btn-next-round" type="button" class="btn-primary btn-full">
-            🃏 進行下一副牌
-          </button>
+          ${evalReviewHtml}
+
+          <div style="display:flex;gap:8px;">
+            <button id="btn-view-history" type="button" class="btn-secondary" style="flex:1;">
+              📜 各家出牌情形
+            </button>
+            <button id="btn-next-round" type="button" class="btn-primary" style="flex:1;">
+              🃏 進行下一副牌
+            </button>
+          </div>
         `;
 
         setPhaseModalOpen(true);
+        document.getElementById('btn-view-history').addEventListener('click', openHistoryModal);
         document.getElementById('btn-next-round').addEventListener('click', () => {
           playCardSound();
           startNewDeal(true);
         });
+      }
+
+
+      function createSideCardHTML(card, faceDown = false) {
+        if (faceDown) {
+          return `<div class="playing-card card-back card-side"></div>`;
+        }
+        const info = SUIT_INFO[card.suit];
+        return `
+          <div class="playing-card card-side ${info.colorClass}">
+            <div class="card-side-corner">
+              <span class="card-rank-txt">${card.rank}</span>
+              <span class="card-suit-txt">${info.symbol}</span>
+            </div>
+            <div class="card-side-center">${info.symbol}</div>
+            <div class="card-side-corner">
+              <span class="card-suit-txt">${info.symbol}</span>
+              <span class="card-rank-txt">${card.rank}</span>
+            </div>
+          </div>
+        `;
       }
 
       function createCardHTML(card, { playable = false, disabled = false, faceDown = false, mini = false, overlap = false } = {}) {
@@ -2084,13 +2657,7 @@
         const cards = state.hands[seat];
 
         if (!isDummyVisible) {
-          const shown = Math.min(cards.length, 6);
-          let html = '';
-          for (let i = 0; i < shown; i++) {
-            html += `<div class="card-back-desk"></div>`;
-          }
-          container.innerHTML = html;
-
+          container.innerHTML = cards.map(c => createSideCardHTML(c, true)).join('');
           if (mobContainer) {
             let mobHtml = '';
             for (let i = 0; i < cards.length; i++) {
@@ -2099,16 +2666,22 @@
             mobContainer.innerHTML = mobHtml;
           }
         } else {
-          const pillsHtml = cards.map(c => {
-            const info = SUIT_INFO[c.suit];
-            return `<span class="card-pill ${info.colorClass}">${info.symbol}${c.rank}</span>`;
-          }).join('');
-          container.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:115px;">${pillsHtml}</div>`;
+          container.innerHTML = cards.map(c => createSideCardHTML(c, false)).join('');
           if (mobContainer) {
-            mobContainer.innerHTML = pillsHtml;
+            mobContainer.innerHTML = cards.map(c => {
+              const html = createCardHTML(c, { mini: true, overlap: false });
+              return html.replace('playing-card ', 'playing-card card-mob-overlap ');
+            }).join('');
           }
         }
       }
+
+      document.getElementById('eval-mode-select').addEventListener('change', (e) => {
+        state.evalMode = e.target.value;
+        if (state.evalMode !== 'instant') {
+          hideEvalToast();
+        }
+      });
 
       document.getElementById('btn-new-deal').addEventListener('click', () => {
         ensureAudio();
@@ -2137,6 +2710,38 @@
       });
       rulesModal.addEventListener('click', (e) => {
         if (e.target === rulesModal) rulesModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-replay-prev').addEventListener('click', () => stepReplay(-1));
+      document.getElementById('btn-replay-next').addEventListener('click', () => stepReplay(1));
+      document.getElementById('btn-replay-exit').addEventListener('click', exitReplayToSummary);
+
+      let lastWheelAt = 0;
+      document.querySelector('.felt-table').addEventListener('wheel', (e) => {
+        if (state.phase !== 'REPLAY') return;
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastWheelAt < 140) return;
+        lastWheelAt = now;
+        if (e.deltaY > 0) stepReplay(1);
+        else if (e.deltaY < 0) stepReplay(-1);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.phase !== 'REPLAY') return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepReplay(1);
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepReplay(-1);
+      });
+
+      const historyModal = document.getElementById('history-modal');
+      document.getElementById('btn-close-history').addEventListener('click', () => {
+        historyModal.classList.add('hidden');
+      });
+      document.getElementById('btn-close-history-2').addEventListener('click', () => {
+        historyModal.classList.add('hidden');
+      });
+      historyModal.addEventListener('click', (e) => {
+        if (e.target === historyModal) historyModal.classList.add('hidden');
       });
 
       window.addEventListener('load', () => {
