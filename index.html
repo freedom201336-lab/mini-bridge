@@ -572,7 +572,7 @@
     }
     .card-pips-box {
       position: absolute;
-      inset: 10px 14px 10px 14px;
+      top: 10px; right: 14px; bottom: 10px; left: 14px;
       pointer-events: none;
     }
     .card-pip {
@@ -586,7 +586,7 @@
     }
     .card-ace-box {
       position: absolute;
-      inset: 12px 13px 12px 13px;
+      top: 12px; right: 13px; bottom: 12px; left: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -598,7 +598,7 @@
     }
     .court-frame {
       position: absolute;
-      inset: 11px 14px 11px 14px;
+      top: 11px; right: 14px; bottom: 11px; left: 14px;
       border: 1px solid rgba(217, 119, 6, 0.55);
       border-radius: 4px;
       background: linear-gradient(160deg, rgba(254, 243, 199, 0.45) 0%, rgba(255, 255, 255, 0.25) 100%);
@@ -613,22 +613,22 @@
       height: 92%;
     }
     .card-mini .card-pips-box {
-      inset: 10px 5px 4px 10px;
+      top: 10px; right: 5px; bottom: 4px; left: 10px;
     }
     .card-mini .card-pip {
       font-size: 5.5px;
     }
     .card-mini .card-ace-box {
-      inset: 10px 4px 4px 8px;
+      top: 10px; right: 4px; bottom: 4px; left: 8px;
     }
     .card-mini .court-frame {
-      inset: 10px 4px 4px 8px;
+      top: 10px; right: 4px; bottom: 4px; left: 8px;
     }
     @media (max-width: 639px) {
-      .card-pips-box { inset: 9px 7px 6px 12px; }
+      .card-pips-box { top: 9px; right: 7px; bottom: 6px; left: 12px; }
       .card-pip { font-size: 7px; }
-      .card-ace-box { inset: 10px 6px 6px 10px; }
-      .court-frame { inset: 10px 6px 6px 10px; }
+      .card-ace-box { top: 10px; right: 6px; bottom: 6px; left: 10px; }
+      .court-frame { top: 10px; right: 6px; bottom: 6px; left: 10px; }
     }
     .card-bottom-corner {
       display: none;
@@ -1134,7 +1134,7 @@
     /* Rules Modal */
     .rules-modal {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       z-index: 50;
       background: rgba(0, 0, 0, 0.78);
       display: flex;
