@@ -1885,8 +1885,8 @@
         if (state.phase === 'HCP_INPUT') {
           const mySeat = state.mp.mySeat;
           if (state.mp.seats[mySeat] && state.mp.seats[mySeat].hcpDone) {
-            showWaitingModal('等待其他玩家完成計算點數...');
-          } else {
+            showHcpWaitingModal();
+          } else if (!document.getElementById('hcp-input')) {
             showHcpInputModal();
           }
         } else if (state.phase === 'HCP_RESULT') {
@@ -1914,6 +1914,30 @@
           </div>
         `;
         setPhaseModalOpen(true);
+      }
+
+      function showHcpWaitingModal() {
+        const pending = SEATS
+          .filter(s => state.mp.seats[s].type === 'human' && !state.mp.seats[s].hcpDone)
+          .map(s => `${SEAT_NAMES[s]}(${state.mp.seats[s].name})`);
+        const pendingText = pending.length > 0 ? `正在等待：${pending.join('、')}` : '正在同步四家點數...';
+        const card = document.getElementById('phase-card');
+        card.innerHTML = `
+          <div style="text-align:center;padding:10px 6px;">
+            <div style="font-size:26px;margin-bottom:6px;">✅</div>
+            <h2 style="margin:0 0 6px;font-size:16px;font-weight:700;color:#6ee7b7;">計算正確！</h2>
+            <p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;">${pendingText}</p>
+            ${state.mp.isHost && pending.length > 0 ? '<button id="btn-force-hcp" type="button" class="btn-secondary" style="font-size:12px;">略過等待，直接公布點數 →</button>' : ''}
+          </div>
+        `;
+        setPhaseModalOpen(true);
+        const forceBtn = document.getElementById('btn-force-hcp');
+        if (forceBtn) {
+          forceBtn.addEventListener('click', () => {
+            SEATS.forEach(s => { state.mp.seats[s].hcpDone = true; });
+            checkAllHumansHcpDone();
+          });
+        }
       }
 
       function renderMPLobby() {
@@ -2371,11 +2395,16 @@
           if (state.mp.active) {
             if (state.mp.isHost) {
               state.mp.seats[targetSeat].hcpDone = true;
-              showWaitingModal('計算正確！等待其他玩家完成計算點數...');
+              showHcpWaitingModal();
               checkAllHumansHcpDone();
             } else if (state.mp.hostConn && state.mp.hostConn.open) {
-              showWaitingModal('計算正確！等待其他玩家完成計算點數...');
+              state.mp.seats[targetSeat].hcpDone = true;
+              showHcpWaitingModal();
               state.mp.hostConn.send({ type: 'HCP_DONE', seat: targetSeat });
+            } else {
+              feedbackEl.className = 'feedback-box feedback-err';
+              feedbackEl.textContent = '⚠️ 與房主的連線已中斷，請重新加入房間。';
+              feedbackEl.classList.remove('hidden');
             }
             return;
           }
@@ -2413,7 +2442,7 @@
         if (isTie) {
           card.innerHTML = `
             <div style="text-align:center;">
-              <span class="pill-tag pill-tag-green">✅ 計算正確！南家 ${state.hcp.S} 點</span>
+              <span class="pill-tag pill-tag-green">✅ 計算正確！${SEAT_NAMES[state.mp.active ? state.mp.mySeat : 'S']} ${state.hcp[state.mp.active ? state.mp.mySeat : 'S']} 點</span>
               <h2 style="margin:4px 0;font-size:17px;font-weight:700;color:#fcd34d;">⚖️ 雙方皆為 20 點！依規則重新發牌</h2>
             </div>
 
@@ -2440,7 +2469,14 @@
           `;
 
           setPhaseModalOpen(true);
-          document.getElementById('btn-redeal-tie').addEventListener('click', () => {
+          const tieBtn = document.getElementById('btn-redeal-tie');
+          if (state.mp.active && !state.mp.isHost) {
+            tieBtn.textContent = '⏳ 等待房主重新發牌...';
+            tieBtn.disabled = true;
+            tieBtn.style.opacity = '0.7';
+          }
+          tieBtn.addEventListener('click', () => {
+            if (state.mp.active && !state.mp.isHost) return;
             playCardSound();
             startNewDeal(false);
           });
@@ -2449,7 +2485,7 @@
 
         card.innerHTML = `
           <div style="text-align:center;">
-            <span class="pill-tag pill-tag-green">✅ 計算正確！南家 ${state.hcp.S} 點</span>
+            <span class="pill-tag pill-tag-green">✅ 計算正確！${SEAT_NAMES[state.mp.active ? state.mp.mySeat : 'S']} ${state.hcp[state.mp.active ? state.mp.mySeat : 'S']} 點</span>
             <h2 style="margin:4px 0;font-size:17px;font-weight:700;color:#fff;">${userDeclares ? '🎉 我方(南北)點數領先，取得作莊權！' : '🛡️ 敵方(東西)點數領先，我方負責防守'}</h2>
           </div>
 
