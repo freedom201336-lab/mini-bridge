@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>迷你橋牌 Mini-Bridge</title>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1131,6 +1132,62 @@
       border-radius: 8px;
     }
 
+
+    /* Multiplayer Lobby Modal */
+    .mp-grid-seats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .mp-seat-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mp-seat-btn:hover:not(:disabled) {
+      border-color: #fbbf24;
+      background: #273548;
+    }
+    .mp-seat-btn.is-me {
+      background: rgba(6, 78, 59, 0.85);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .mp-seat-btn.is-other {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: #64748b;
+      cursor: default;
+    }
+    .mp-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      margin-top: 4px;
+    }
+    .mp-input:focus { border-color: #fbbf24; }
+    .btn-header.mp-active {
+      background: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .playing-card.card-side.playable { cursor: pointer; }
+    .playing-card.card-side.playable:hover {
+      transform: translateX(6px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45), 0 0 0 2px #fbbf24;
+      z-index: 30 !important;
+    }
+
     /* Rules Modal */
     .rules-modal {
       position: fixed;
@@ -1242,6 +1299,10 @@
         </div>
       </div>
 
+      <button id="btn-multiplayer" type="button" class="btn-header" title="多人連線房間">
+        🌐 多人
+      </button>
+
       <select id="eval-mode-select" class="eval-select" aria-label="遊玩評比模式" title="遊玩評比提示設定">
         <option value="off" selected>💡 評比：不提示</option>
         <option value="instant">💡 評比：馬上提示</option>
@@ -1269,7 +1330,7 @@
       <!-- North Seat -->
       <section class="seat-section">
         <div id="badge-N" class="seat-badge-h">
-          <strong style="color:#a7f3d0;">北家 (同伴)</strong>
+          <strong id="seat-name-N" style="color:#a7f3d0;">北家 (同伴)</strong>
           <span id="role-N" class="role-tag hidden"></span>
           <span style="color:#6ee7b7;">大牌點: <strong id="hcp-N" style="color:#fff;">?</strong></span>
         </div>
@@ -1284,7 +1345,7 @@
           <div class="we-mob-col">
             <div id="badge-W-mob" class="we-mob-badge">
               <div style="display:flex;align-items:center;gap:4px;">
-                <strong style="color:#fecdd3;">西家</strong>
+                <strong id="seat-name-W-mob" style="color:#fecdd3;">西家</strong>
                 <span id="role-W-mob" class="role-tag role-tag-ew hidden"></span>
               </div>
               <span style="color:#6ee7b7;">點:<strong id="hcp-W-mob" style="color:#fff;">?</strong> · 餘:<strong id="count-W-mob">13</strong></span>
@@ -1295,7 +1356,7 @@
           <div class="we-mob-col">
             <div id="badge-E-mob" class="we-mob-badge">
               <div style="display:flex;align-items:center;gap:4px;">
-                <strong style="color:#fecdd3;">東家</strong>
+                <strong id="seat-name-E-mob" style="color:#fecdd3;">東家</strong>
                 <span id="role-E-mob" class="role-tag role-tag-ew hidden"></span>
               </div>
               <span style="color:#6ee7b7;">點:<strong id="hcp-E-mob" style="color:#fff;">?</strong> · 餘:<strong id="count-E-mob">13</strong></span>
@@ -1307,7 +1368,7 @@
         <!-- Tablet/Desktop West -->
         <div class="we-desktop-col">
           <div id="badge-W" class="we-desk-badge">
-            <strong style="color:#fecdd3;">西家</strong>
+            <strong id="seat-name-W" style="color:#fecdd3;">西家</strong>
             <span id="role-W" class="role-tag role-tag-ew hidden"></span>
             <span style="color:#6ee7b7;font-size:11px;">點數: <strong id="hcp-W" style="color:#fff;">?</strong></span>
             <span style="color:#34d399;font-size:11px;">餘牌: <strong id="count-W">13</strong></span>
@@ -1354,7 +1415,7 @@
         <!-- Tablet/Desktop East -->
         <div class="we-desktop-col">
           <div id="badge-E" class="we-desk-badge">
-            <strong style="color:#fecdd3;">東家</strong>
+            <strong id="seat-name-E" style="color:#fecdd3;">東家</strong>
             <span id="role-E" class="role-tag role-tag-ew hidden"></span>
             <span style="color:#6ee7b7;font-size:11px;">點數: <strong id="hcp-E" style="color:#fff;">?</strong></span>
             <span style="color:#34d399;font-size:11px;">餘牌: <strong id="count-E">13</strong></span>
@@ -1368,7 +1429,7 @@
       <section class="seat-section" style="z-index:20;">
         <div id="hand-S" class="hand-row"></div>
         <div id="badge-S" class="seat-badge-h">
-          <strong style="color:#fcd34d;">南家 (你)</strong>
+          <strong id="seat-name-S" style="color:#fcd34d;">南家 (你)</strong>
           <span id="role-S" class="role-tag hidden"></span>
           <span style="color:#6ee7b7;">大牌點: <strong id="hcp-S" style="color:#fff;">?</strong></span>
           <span class="sm-inline" style="color:#047857;">|</span>
@@ -1497,6 +1558,56 @@
       <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="font-size:11px;color:#94a3b8;">黃框標示為該墩最大贏牌</span>
         <button id="btn-close-history-2" type="button" class="btn-primary" style="padding:8px 16px;">返回結算</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Multiplayer Modal -->
+  <div id="mp-modal" class="rules-modal hidden">
+    <div class="rules-box" style="max-width:460px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #334155;">
+        <h2 style="margin:0;font-size:17px;font-weight:700;color:#fcd34d;">🌐 多人連線房間</h2>
+        <button id="btn-close-mp" type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
+      </div>
+
+      <!-- Step 1: Nickname & Room Code -->
+      <div id="mp-step-connect">
+        <div style="margin-bottom:10px;">
+          <label for="mp-nickname" style="font-size:12px;color:#cbd5e1;font-weight:600;">個人暱稱</label>
+          <input id="mp-nickname" class="mp-input" type="text" maxlength="12" placeholder="輸入你的暱稱（例如：小明）" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="mp-room-code" style="font-size:12px;color:#cbd5e1;font-weight:600;">自訂房間號碼（英文或數字）</label>
+          <input id="mp-room-code" class="mp-input" type="text" maxlength="16" placeholder="輸入房號（例如：8888）" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-mp-host" type="button" class="btn-primary" style="flex:1;">🏠 建立房間</button>
+          <button id="btn-mp-join" type="button" class="btn-secondary" style="flex:1;border-color:#10b981;color:#6ee7b7;">🚪 加入房間</button>
+        </div>
+        <div id="mp-connect-msg" class="feedback-box hidden"></div>
+        <p style="font-size:11px;color:#94a3b8;margin:10px 0 0;line-height:1.5;">
+          房主建立房間後，其他玩家只要輸入相同的房間號碼即可加入並選擇東南西北座位；不足 4 人時空位將自動由電腦 AI 代替。
+        </p>
+      </div>
+
+      <!-- Step 2: Room Lobby & Seat Picker -->
+      <div id="mp-step-lobby" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(30,41,59,0.85);padding:8px 12px;border-radius:10px;border:1px solid #334155;">
+          <div style="font-size:13px;">房號：<strong id="mp-lobby-code" style="color:#fcd34d;font-size:15px;">-</strong></div>
+          <span id="mp-lobby-role" class="pill-tag pill-tag-green" style="margin:0;">房主</span>
+        </div>
+
+        <div style="font-size:12px;color:#cbd5e1;margin-top:10px;">點擊空位（電腦 AI）即可切換你的座位：</div>
+        <div class="mp-grid-seats" id="mp-seats-grid"></div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="btn-mp-leave" type="button" class="btn-secondary" style="flex:1;">離開房間</button>
+          <button id="btn-mp-start" type="button" class="btn-primary hidden" style="flex:2;">🃏 開始多人遊戲</button>
+        </div>
+        <div id="mp-guest-wait" class="hidden" style="text-align:center;font-size:12px;color:#6ee7b7;margin-top:8px;">
+          ⏳ 等待房主點擊「開始多人遊戲」...
+        </div>
       </div>
     </div>
   </div>
@@ -1635,7 +1746,23 @@
         playLog: [],
         trickHistory: [],
         trickStartHands: null,
-        replayIndex: 0
+        replayIndex: 0,
+        mp: {
+          active: false,
+          isHost: false,
+          roomCode: '',
+          myName: '',
+          mySeat: 'S',
+          peer: null,
+          hostConn: null,
+          conns: [],
+          seats: {
+            N: { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false },
+            E: { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false },
+            S: { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false },
+            W: { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false }
+          }
+        }
       };
 
       function partnerOf(seat) { return { N: 'S', S: 'N', E: 'W', W: 'E' }[seat]; }
@@ -1669,6 +1796,464 @@
         document.getElementById('phase-panel').classList.toggle('hidden', !isOpen);
         document.getElementById('trick-area').classList.toggle('hidden', isOpen);
       }
+
+
+      function getSeatDisplayName(seat) {
+        const base = SEAT_NAMES[seat];
+        if (!state.mp.active) {
+          if (seat === 'S') return `${base} (你)`;
+          if (seat === 'N') return `${base} (同伴)`;
+          return base;
+        }
+        const info = state.mp.seats[seat];
+        if (info.type === 'human') {
+          return seat === state.mp.mySeat ? `${base} (${info.name}·你)` : `${base} (${info.name})`;
+        }
+        return `${base} (🤖電腦)`;
+      }
+
+      function isSeatHuman(seat) {
+        if (!state.mp.active) return seat === 'S';
+        return state.mp.seats[seat].type === 'human';
+      }
+
+      function broadcastMP(payload) {
+        if (!state.mp.active || !state.mp.isHost) return;
+        state.mp.conns.forEach(item => {
+          if (item.conn && item.conn.open) {
+            try { item.conn.send(payload); } catch (e) {}
+          }
+        });
+      }
+
+      function broadcastMPState() {
+        if (!state.mp.active || !state.mp.isHost) return;
+        broadcastMP({
+          type: 'STATE_SYNC',
+          payload: {
+            dealNumber: state.dealNumber,
+            dealerIndex: state.dealerIndex,
+            scoreNS: state.scoreNS,
+            scoreEW: state.scoreEW,
+            hands: state.hands,
+            hcp: state.hcp,
+            hcpVerified: state.hcpVerified,
+            phase: state.phase,
+            declarer: state.declarer,
+            dummy: state.dummy,
+            declaringSide: state.declaringSide,
+            contract: state.contract,
+            dummyRevealed: state.dummyRevealed,
+            tricksNS: state.tricksNS,
+            tricksEW: state.tricksEW,
+            trickNumber: state.trickNumber,
+            currentTrick: state.currentTrick,
+            leadSeat: state.leadSeat,
+            turnSeat: state.turnSeat,
+            trickHistory: state.trickHistory,
+            seats: state.mp.seats
+          }
+        });
+      }
+
+      function applyMPState(p) {
+        state.dealNumber = p.dealNumber;
+        state.dealerIndex = p.dealerIndex;
+        state.scoreNS = p.scoreNS;
+        state.scoreEW = p.scoreEW;
+        state.hands = p.hands;
+        state.hcp = p.hcp;
+        state.hcpVerified = p.hcpVerified;
+        state.phase = p.phase;
+        state.declarer = p.declarer;
+        state.dummy = p.dummy;
+        state.declaringSide = p.declaringSide;
+        state.contract = p.contract;
+        state.dummyRevealed = p.dummyRevealed;
+        state.tricksNS = p.tricksNS;
+        state.tricksEW = p.tricksEW;
+        state.trickNumber = p.trickNumber;
+        state.currentTrick = p.currentTrick;
+        state.leadSeat = p.leadSeat;
+        state.turnSeat = p.turnSeat;
+        state.trickHistory = p.trickHistory || [];
+        state.mp.seats = p.seats;
+
+        document.getElementById('mp-modal').classList.add('hidden');
+        renderAll();
+
+        if (state.phase === 'HCP_INPUT') {
+          const mySeat = state.mp.mySeat;
+          if (state.mp.seats[mySeat] && state.mp.seats[mySeat].hcpDone) {
+            showWaitingModal('等待其他玩家完成計算點數...');
+          } else {
+            showHcpInputModal();
+          }
+        } else if (state.phase === 'HCP_RESULT') {
+          showHcpResultModal();
+        } else if (state.phase === 'CONTRACT') {
+          if (state.mp.mySeat === state.declarer) {
+            showContractPickerModal();
+          } else {
+            showWaitingModal(`等待莊家（${SEAT_NAMES[state.declarer]}）選擇王牌與合約...`);
+          }
+        } else if (state.phase === 'PLAYING') {
+          setPhaseModalOpen(false);
+        } else if (state.phase === 'ROUND_OVER') {
+          showRoundOverSummaryOnly();
+        }
+      }
+
+      function showWaitingModal(msg) {
+        const card = document.getElementById('phase-card');
+        card.innerHTML = `
+          <div style="text-align:center;padding:12px 6px;">
+            <div style="font-size:26px;margin-bottom:6px;">⏳</div>
+            <h2 style="margin:0 0 6px;font-size:16px;font-weight:700;color:#fcd34d;">多人連線同步中</h2>
+            <p style="margin:0;font-size:13px;color:#cbd5e1;">${msg}</p>
+          </div>
+        `;
+        setPhaseModalOpen(true);
+      }
+
+      function renderMPLobby() {
+        document.getElementById('mp-lobby-code').textContent = state.mp.roomCode;
+        document.getElementById('mp-lobby-role').textContent = state.mp.isHost ? '房主 (Host)' : '訪客';
+        document.getElementById('btn-mp-start').classList.toggle('hidden', !state.mp.isHost);
+        document.getElementById('mp-guest-wait').classList.toggle('hidden', state.mp.isHost);
+
+        const grid = document.getElementById('mp-seats-grid');
+        grid.innerHTML = ['N', 'E', 'S', 'W'].map(seat => {
+          const info = state.mp.seats[seat];
+          const isMe = info.type === 'human' && seat === state.mp.mySeat;
+          const isOther = info.type === 'human' && !isMe;
+          const cls = ['mp-seat-btn', isMe ? 'is-me' : (isOther ? 'is-other' : '')].filter(Boolean).join(' ');
+          const sub = isMe ? `👤 ${info.name} (你)` : (isOther ? `👤 ${info.name}` : '🤖 電腦 AI (點擊入座)');
+          return `
+            <button type="button" class="${cls}" data-mp-seat="${seat}" ${isOther || isMe ? 'disabled' : ''}>
+              <div style="font-weight:800;font-size:14px;">${SEAT_NAMES[seat]}</div>
+              <div style="font-size:11px;margin-top:3px;opacity:0.9;">${sub}</div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-mp-seat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const seat = btn.dataset.mpSeat;
+            if (state.mp.isHost) {
+              hostAssignSeat(seat, 'host', state.mp.myName);
+            } else if (state.mp.hostConn && state.mp.hostConn.open) {
+              state.mp.hostConn.send({ type: 'CLAIM_SEAT', seat, name: state.mp.myName });
+            }
+          });
+        });
+      }
+
+      function hostAssignSeat(targetSeat, peerId, name) {
+        if (state.mp.seats[targetSeat].type === 'human') return;
+        SEATS.forEach(s => {
+          if (state.mp.seats[s].peerId === peerId) {
+            state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
+          }
+        });
+        state.mp.seats[targetSeat] = { type: 'human', name, peerId, hcpDone: false };
+        if (peerId === 'host') state.mp.mySeat = targetSeat;
+        renderMPLobby();
+        broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
+      }
+
+      function leaveMultiplayer() {
+        if (state.mp.peer) {
+          try { state.mp.peer.destroy(); } catch (e) {}
+        }
+        state.mp.active = false;
+        state.mp.isHost = false;
+        state.mp.peer = null;
+        state.mp.hostConn = null;
+        state.mp.conns = [];
+        state.mp.mySeat = 'S';
+        SEATS.forEach(s => {
+          state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
+        });
+        const btn = document.getElementById('btn-multiplayer');
+        btn.textContent = '🌐 多人';
+        btn.classList.remove('mp-active');
+        document.getElementById('mp-step-connect').classList.remove('hidden');
+        document.getElementById('mp-step-lobby').classList.add('hidden');
+        document.getElementById('mp-modal').classList.add('hidden');
+        startNewDeal(false);
+      }
+
+      function showMPConnectError(msg) {
+        const box = document.getElementById('mp-connect-msg');
+        box.className = 'feedback-box feedback-err';
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function ensurePeerJSLoaded(cb) {
+        if (typeof Peer !== 'undefined') {
+          cb(true);
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        script.onload = () => cb(typeof Peer !== 'undefined');
+        script.onerror = () => cb(false);
+        document.head.appendChild(script);
+      }
+
+      function cleanupOldPeer() {
+        if (state.mp.peer) {
+          try { state.mp.peer.destroy(); } catch (e) {}
+          state.mp.peer = null;
+        }
+        state.mp.hostConn = null;
+        state.mp.conns = [];
+      }
+
+      function hasWebRTCSupport() {
+        return !!(window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection);
+      }
+
+      function connectAsHost(nickname, roomCode) {
+        if (!hasWebRTCSupport()) {
+          showMPConnectError('目前瀏覽器不支援 WebRTC 連線（若使用 LINE 或 App 內建瀏覽器，請改用 Safari 或 Chrome 開啟）。');
+          return;
+        }
+        const box = document.getElementById('mp-connect-msg');
+        box.className = 'feedback-box feedback-hint';
+        box.textContent = '正在建立房間中...';
+        box.classList.remove('hidden');
+
+        ensurePeerJSLoaded((loaded) => {
+          if (!loaded) {
+            showMPConnectError('連線元件載入失敗，請確認網路連線正常後重試。');
+            return;
+          }
+          cleanupOldPeer();
+          const hostId = `minibridge-room-${roomCode}-host`;
+          let opened = false;
+          const timer = setTimeout(() => {
+            if (!opened) {
+              cleanupOldPeer();
+              showMPConnectError('連線至配對伺服器逾時，請稍後再試或更換網路環境。');
+            }
+          }, 12000);
+
+          try {
+            const peer = new Peer(hostId, {
+              config: {
+                iceServers: [
+                  { urls: 'stun:stun.l.google.com:19302' },
+                  { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+              }
+            });
+            state.mp.peer = peer;
+            peer.on('open', () => {
+              opened = true;
+              clearTimeout(timer);
+              state.mp.active = true;
+              state.mp.isHost = true;
+              state.mp.roomCode = roomCode;
+              state.mp.myName = nickname;
+              state.mp.mySeat = 'S';
+              state.mp.conns = [];
+              SEATS.forEach(s => {
+                state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
+              });
+              state.mp.seats.S = { type: 'human', name: nickname, peerId: 'host', hcpDone: false };
+
+              const btn = document.getElementById('btn-multiplayer');
+              btn.textContent = `🌐 房:${roomCode}`;
+              btn.classList.add('mp-active');
+              box.classList.add('hidden');
+              document.getElementById('mp-step-connect').classList.add('hidden');
+              document.getElementById('mp-step-lobby').classList.remove('hidden');
+              renderMPLobby();
+            });
+
+            peer.on('connection', (conn) => {
+              const guestName = (conn.metadata && conn.metadata.name) ? conn.metadata.name : '玩家';
+              state.mp.conns.push({ conn, peerId: conn.peer, name: guestName });
+
+              conn.on('open', () => {
+                const freeSeat = ['N', 'E', 'W', 'S'].find(s => state.mp.seats[s].type === 'ai');
+                if (freeSeat) {
+                  hostAssignSeat(freeSeat, conn.peer, guestName);
+                } else {
+                  conn.send({ type: 'LOBBY_SYNC', seats: state.mp.seats });
+                }
+              });
+
+              conn.on('data', (msg) => {
+                if (!msg || !msg.type) return;
+                if (msg.type === 'CLAIM_SEAT') {
+                  hostAssignSeat(msg.seat, conn.peer, msg.name || guestName);
+                } else if (msg.type === 'HCP_DONE') {
+                  if (state.mp.seats[msg.seat]) {
+                    state.mp.seats[msg.seat].hcpDone = true;
+                    checkAllHumansHcpDone();
+                  }
+                } else if (msg.type === 'SET_CONTRACT') {
+                  state.contract = msg.contract;
+                  beginPlayPhase();
+                } else if (msg.type === 'PLAY_CARD') {
+                  playCard(msg.seat, msg.cardId);
+                } else if (msg.type === 'NEXT_ROUND') {
+                  startNewDeal(true);
+                }
+              });
+
+              conn.on('close', () => {
+                state.mp.conns = state.mp.conns.filter(c => c.peerId !== conn.peer);
+                SEATS.forEach(s => {
+                  if (state.mp.seats[s].peerId === conn.peer) {
+                    state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
+                  }
+                });
+                renderMPLobby();
+                broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
+                if (state.phase === 'PLAYING' && !isUserControlledSeat(state.turnSeat)) {
+                  scheduleNextTurnIfAI();
+                }
+              });
+            });
+
+            peer.on('error', (err) => {
+              clearTimeout(timer);
+              if (err && err.type === 'unavailable-id') {
+                showMPConnectError(`房號「${roomCode}」已被使用，請改用其他房號或點「加入房間」。`);
+              } else {
+                showMPConnectError('建立房間失敗：' + (err && (err.message || err.type) ? (err.message || err.type) : '網路錯誤'));
+              }
+            });
+          } catch (e) {
+            clearTimeout(timer);
+            showMPConnectError('建立房間發生錯誤：' + (e && e.message ? e.message : '請確認瀏覽器支援 WebRTC'));
+          }
+        });
+      }
+
+      function connectAsGuest(nickname, roomCode) {
+        if (!hasWebRTCSupport()) {
+          showMPConnectError('目前瀏覽器不支援 WebRTC 連線（若使用 LINE 或 App 內建瀏覽器，請改用 Safari 或 Chrome 開啟）。');
+          return;
+        }
+        const box = document.getElementById('mp-connect-msg');
+        box.className = 'feedback-box feedback-hint';
+        box.textContent = `正在加入房間 ${roomCode}...`;
+        box.classList.remove('hidden');
+
+        ensurePeerJSLoaded((loaded) => {
+          if (!loaded) {
+            showMPConnectError('連線元件載入失敗，請確認網路連線正常後重試。');
+            return;
+          }
+          cleanupOldPeer();
+          const hostId = `minibridge-room-${roomCode}-host`;
+          let joined = false;
+          const timer = setTimeout(() => {
+            if (!joined) {
+              cleanupOldPeer();
+              showMPConnectError('加入房間逾時，請確認房號正確且房主仍在線。');
+            }
+          }, 12000);
+
+          try {
+            const peer = new Peer({
+              config: {
+                iceServers: [
+                  { urls: 'stun:stun.l.google.com:19302' },
+                  { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+              }
+            });
+            state.mp.peer = peer;
+            peer.on('open', () => {
+              const conn = peer.connect(hostId, { metadata: { name: nickname } });
+              state.mp.hostConn = conn;
+              conn.on('open', () => {
+                joined = true;
+                clearTimeout(timer);
+                state.mp.active = true;
+                state.mp.isHost = false;
+                state.mp.roomCode = roomCode;
+                state.mp.myName = nickname;
+
+                const btn = document.getElementById('btn-multiplayer');
+                btn.textContent = `🌐 房:${roomCode}`;
+                btn.classList.add('mp-active');
+                box.classList.add('hidden');
+                document.getElementById('mp-step-connect').classList.add('hidden');
+                document.getElementById('mp-step-lobby').classList.remove('hidden');
+              });
+
+              conn.on('data', (msg) => {
+                if (!msg || !msg.type) return;
+                if (msg.type === 'LOBBY_SYNC') {
+                  state.mp.seats = msg.seats;
+                  const mySeat = SEATS.find(s => state.mp.seats[s].peerId === peer.id);
+                  if (mySeat) state.mp.mySeat = mySeat;
+                  renderMPLobby();
+                } else if (msg.type === 'STATE_SYNC') {
+                  const mySeat = SEATS.find(s => msg.payload.seats[s].peerId === peer.id);
+                  if (mySeat) state.mp.mySeat = mySeat;
+                  applyMPState(msg.payload);
+                }
+              });
+
+              conn.on('close', () => {
+                clearTimeout(timer);
+                showMPConnectError('與房主的連線已中斷。');
+                leaveMultiplayer();
+              });
+            });
+
+            peer.on('error', (err) => {
+              clearTimeout(timer);
+              if (err && err.type === 'peer-unavailable') {
+                showMPConnectError(`找不到房號「${roomCode}」，請確認房主已建立房間。`);
+              } else {
+                showMPConnectError('加入房間失敗：' + (err && (err.message || err.type) ? (err.message || err.type) : '網路錯誤'));
+              }
+            });
+          } catch (e) {
+            clearTimeout(timer);
+            showMPConnectError('加入房間發生錯誤：' + (e && e.message ? e.message : '請確認瀏覽器支援 WebRTC'));
+          }
+        });
+      }
+
+      function checkAllHumansHcpDone() {
+        const allDone = SEATS.every(s => state.mp.seats[s].type !== 'human' || state.mp.seats[s].hcpDone);
+        if (!allDone) {
+          broadcastMPState();
+          return;
+        }
+        state.hcpVerified = true;
+        const nsTotal = state.hcp.N + state.hcp.S;
+        const ewTotal = state.hcp.E + state.hcp.W;
+        if (nsTotal === ewTotal) {
+          state.declaringSide = null;
+          state.declarer = null;
+          state.dummy = null;
+        } else if (nsTotal > ewTotal) {
+          state.declaringSide = 'NS';
+          state.declarer = state.hcp.S >= state.hcp.N ? 'S' : 'N';
+          state.dummy = partnerOf(state.declarer);
+        } else {
+          state.declaringSide = 'EW';
+          state.declarer = state.hcp.W >= state.hcp.E ? 'W' : 'E';
+          state.dummy = partnerOf(state.declarer);
+        }
+        state.phase = 'HCP_RESULT';
+        renderAll();
+        showHcpResultModal();
+        broadcastMPState();
+      }
+
 
       function startNewDeal(incrementDeal = false) {
         if (state.aiTimer) {
@@ -1705,9 +2290,15 @@
         document.getElementById('replay-bar').classList.add('hidden');
         hideEvalToast();
 
+        if (state.mp.active) {
+          SEATS.forEach(s => { state.mp.seats[s].hcpDone = false; });
+        }
         state.phase = 'HCP_INPUT';
         renderAll();
         showHcpInputModal();
+        if (state.mp.active && state.mp.isHost) {
+          broadcastMPState();
+        }
       }
 
       function showHcpInputModal() {
@@ -1715,12 +2306,12 @@
         card.innerHTML = `
           <div style="text-align:center;margin-bottom:10px;">
             <span class="pill-tag">第 1 步：計算大牌點數練習</span>
-            <h2 style="margin:4px 0;font-size:17px;font-weight:700;color:#fff;">請算出下方「南家」手牌的大牌點數</h2>
+            <h2 style="margin:4px 0;font-size:17px;font-weight:700;color:#fff;">請算出「${SEAT_NAMES[state.mp.active ? state.mp.mySeat : 'S']}」手牌的大牌點數</h2>
             <p style="margin:0;font-size:12px;color:#cbd5e1;">計分標準：<strong style="color:#fcd34d;">A = 4</strong> · <strong style="color:#fcd34d;">K = 3</strong> · <strong style="color:#fcd34d;">Q = 2</strong> · <strong style="color:#fcd34d;">J = 1</strong></p>
           </div>
 
           <form id="hcp-form">
-            <label for="hcp-input" style="display:block;font-size:12px;color:#cbd5e1;font-weight:500;">輸入南家大牌點數 (HCP)：</label>
+            <label for="hcp-input" style="display:block;font-size:12px;color:#cbd5e1;font-weight:500;">輸入${SEAT_NAMES[state.mp.active ? state.mp.mySeat : 'S']}大牌點數 (HCP)：</label>
             <div class="hcp-input-row">
               <input id="hcp-input" class="hcp-input-box" type="number" min="0" max="37" inputmode="numeric" placeholder="例如：12" required />
               <button type="submit" class="btn-primary">確認點數</button>
@@ -1742,7 +2333,8 @@
         setTimeout(() => inputEl.focus(), 50);
 
         document.getElementById('btn-hcp-hint').addEventListener('click', () => {
-          const honors = state.hands.S.filter(c => HCP_VALUE[c.rank]);
+          const targetSeat = state.mp.active ? state.mp.mySeat : 'S';
+          const honors = state.hands[targetSeat].filter(c => HCP_VALUE[c.rank]);
           const counts = { A: 0, K: 0, Q: 0, J: 0 };
           honors.forEach(c => { counts[c.rank]++; });
           feedbackEl.className = 'feedback-box feedback-hint';
@@ -1753,8 +2345,9 @@
         document.getElementById('hcp-form').addEventListener('submit', (e) => {
           e.preventDefault();
           ensureAudio();
+          const targetSeat = state.mp.active ? state.mp.mySeat : 'S';
           const guess = parseInt(inputEl.value, 10);
-          const actual = state.hcp.S;
+          const actual = state.hcp[targetSeat];
 
           if (Number.isNaN(guess)) {
             playErrorSound();
@@ -1768,13 +2361,24 @@
             playErrorSound();
             const diffHint = guess < actual ? '你算的點數偏少囉' : '你算的點數偏多囉';
             feedbackEl.className = 'feedback-box feedback-err animate-shake';
-            feedbackEl.textContent = `❌ 計算不正確（${diffHint}），請再數一次南家手上的 A、K、Q、J！`;
+            feedbackEl.textContent = `❌ 計算不正確（${diffHint}），請再數一次手上的 A、K、Q、J！`;
             feedbackEl.classList.remove('hidden');
             inputEl.select();
             return;
           }
 
           playCorrectSound();
+          if (state.mp.active) {
+            if (state.mp.isHost) {
+              state.mp.seats[targetSeat].hcpDone = true;
+              showWaitingModal('計算正確！等待其他玩家完成計算點數...');
+              checkAllHumansHcpDone();
+            } else if (state.mp.hostConn && state.mp.hostConn.open) {
+              showWaitingModal('計算正確！等待其他玩家完成計算點數...');
+              state.mp.hostConn.send({ type: 'HCP_DONE', seat: targetSeat });
+            }
+            return;
+          }
           state.hcpVerified = true;
 
           const nsTotal = state.hcp.N + state.hcp.S;
@@ -1874,8 +2478,32 @@
         `;
 
         setPhaseModalOpen(true);
-        document.getElementById('btn-proceed-contract').addEventListener('click', () => {
+        const proceedBtn = document.getElementById('btn-proceed-contract');
+        if (state.mp.active && !state.mp.isHost) {
+          proceedBtn.textContent = '等待房主或莊家進入選約...';
+          proceedBtn.disabled = true;
+          proceedBtn.style.opacity = '0.7';
+        }
+        proceedBtn.addEventListener('click', () => {
+          if (state.mp.active && !state.mp.isHost) return;
           playCardSound();
+          if (state.mp.active) {
+            const declarerIsHuman = state.mp.seats[state.declarer].type === 'human';
+            if (declarerIsHuman) {
+              state.phase = 'CONTRACT';
+              state.dummyRevealed = true;
+              renderAll();
+              if (state.mp.mySeat === state.declarer) {
+                showContractPickerModal();
+              } else {
+                showWaitingModal(`等待莊家（${SEAT_NAMES[state.declarer]}）選擇王牌與合約...`);
+              }
+              broadcastMPState();
+            } else {
+              chooseAIContract();
+            }
+            return;
+          }
           if (userDeclares) {
             state.phase = 'CONTRACT';
             state.dummyRevealed = true;
@@ -1888,9 +2516,11 @@
       }
 
       function showContractPickerModal() {
-        const nsTotal = state.hcp.N + state.hcp.S;
+        const sideIsEW = state.declaringSide === 'EW';
+        const nsTotal = sideIsEW ? (state.hcp.E + state.hcp.W) : (state.hcp.N + state.hcp.S);
         const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
-        state.hands.N.concat(state.hands.S).forEach(c => { suitCounts[c.suit]++; });
+        const sideHands = sideIsEW ? state.hands.E.concat(state.hands.W) : state.hands.N.concat(state.hands.S);
+        sideHands.forEach(c => { suitCounts[c.suit]++; });
 
         let selectedSuit = 'NT';
         if (suitCounts.S >= 8 && suitCounts.S >= suitCounts.H) selectedSuit = 'S';
@@ -1979,13 +2609,19 @@
             const targetTricks = selectedLevel === 'PART' ? 7 : (selectedLevel === 'SLAM' ? 12 : gameTricks);
             const prefix = selectedLevel === 'PART' ? '1' : (selectedLevel === 'SLAM' ? '6' : (selectedSuit === 'NT' ? '3' : (selectedSuit === 'S' || selectedSuit === 'H' ? '4' : '5')));
             const levelName = selectedLevel === 'PART' ? '部分分合約' : (selectedLevel === 'GAME' ? '成局合約' : '小滿貫');
-            state.contract = {
+            const newContract = {
               suit: selectedSuit,
               levelType: selectedLevel,
               levelName,
               targetTricks,
               label: `${prefix}${SUIT_INFO[selectedSuit].symbol}`
             };
+            if (state.mp.active && !state.mp.isHost && state.mp.hostConn && state.mp.hostConn.open) {
+              state.mp.hostConn.send({ type: 'SET_CONTRACT', contract: newContract });
+              showWaitingModal('已送出合約，準備開始打牌...');
+              return;
+            }
+            state.contract = newContract;
             beginPlayPhase();
           });
         }
@@ -2032,12 +2668,32 @@
         state.leadSeat = nextSeat(state.declarer);
         state.turnSeat = state.leadSeat;
         renderAll();
+        if (state.mp.active && state.mp.isHost) broadcastMPState();
         scheduleNextTurnIfAI();
       }
 
+      function isSeatControlledByAI(seat) {
+        if (!state.mp.active) {
+          return !isUserControlledSeat(seat);
+        }
+        if (seat === state.dummy) {
+          if (state.mp.seats[state.declarer].type === 'human') return false;
+          return state.mp.seats[state.dummy].type !== 'human';
+        }
+        return state.mp.seats[seat].type !== 'human';
+      }
+
       function isUserControlledSeat(seat) {
-        if (state.declaringSide === 'NS') return seat === 'S' || seat === 'N';
-        return seat === 'S';
+        if (!state.mp.active) {
+          if (state.declaringSide === 'NS') return seat === 'S' || seat === 'N';
+          return seat === 'S';
+        }
+        const mySeat = state.mp.mySeat;
+        if (seat === state.dummy) {
+          if (state.mp.seats[state.declarer].type === 'human') return mySeat === state.declarer;
+          return mySeat === state.dummy;
+        }
+        return mySeat === seat;
       }
 
       function getLegalCards(seat) {
@@ -2228,8 +2884,14 @@
         showEvalToast(entry);
       }
 
-      function playCard(seat, cardId) {
+      function playCard(seat, cardId, fromClick = false) {
         if (state.phase !== 'PLAYING' || state.turnSeat !== seat) return;
+        if (fromClick && state.mp.active && !state.mp.isHost) {
+          if (state.mp.hostConn && state.mp.hostConn.open) {
+            state.mp.hostConn.send({ type: 'PLAY_CARD', seat, cardId });
+          }
+          return;
+        }
 
         const legal = getLegalCards(seat);
         const card = legal.find(c => c.id === cardId);
@@ -2259,10 +2921,12 @@
         if (state.currentTrick.length === 4) {
           state.turnSeat = null;
           renderAll();
+          if (state.mp.active && state.mp.isHost) broadcastMPState();
           state.aiTimer = setTimeout(resolveTrick, 850);
         } else {
           state.turnSeat = nextSeat(seat);
           renderAll();
+          if (state.mp.active && state.mp.isHost) broadcastMPState();
           scheduleNextTurnIfAI();
         }
       }
@@ -2310,12 +2974,14 @@
         state.leadSeat = winner;
         state.turnSeat = winner;
         renderAll();
+        if (state.mp.active && state.mp.isHost) broadcastMPState();
         scheduleNextTurnIfAI();
       }
 
       function scheduleNextTurnIfAI() {
         if (state.phase !== 'PLAYING' || !state.turnSeat) return;
-        if (!isUserControlledSeat(state.turnSeat)) {
+        if (state.mp.active && !state.mp.isHost) return;
+        if (isSeatControlledByAI(state.turnSeat)) {
           state.aiTimer = setTimeout(() => {
             const card = chooseAICard(state.turnSeat);
             playCard(state.turnSeat, card.id);
@@ -2487,6 +3153,24 @@
         }
 
         renderAll();
+        if (state.mp.active && state.mp.isHost) broadcastMPState();
+        showRoundOverSummaryOnly();
+      }
+
+      function showRoundOverSummaryOnly() {
+        const c = state.contract;
+        const declarerTricks = state.declaringSide === 'NS' ? state.tricksNS : state.tricksEW;
+        const diff = declarerTricks - c.targetTricks;
+        const made = diff >= 0;
+        let detail = '';
+        if (made) {
+          const oddTricks = declarerTricks - 6;
+          let trickScore = c.suit === 'NT' ? (40 + (oddTricks - 1) * 30) : ((c.suit === 'S' || c.suit === 'H') ? oddTricks * 30 : oddTricks * 20);
+          const bonus = c.levelType === 'PART' ? 50 : (c.levelType === 'GAME' ? 300 : 500);
+          detail = `達成合約！墩分 ${trickScore} + 獎分 ${bonus} = +${trickScore + bonus} 分`;
+        } else {
+          detail = `合約失敗（少 ${Math.abs(diff)} 墩），防守方獲得 +${Math.abs(diff) * 50} 分`;
+        }
 
         hideEvalToast();
         let evalReviewHtml = '';
@@ -2545,20 +3229,28 @@
 
         setPhaseModalOpen(true);
         document.getElementById('btn-view-history').addEventListener('click', openHistoryModal);
-        document.getElementById('btn-next-round').addEventListener('click', () => {
+        const nextBtn = document.getElementById('btn-next-round');
+        if (state.mp.active && !state.mp.isHost) {
+          nextBtn.textContent = '⏳ 等待房主發下一副牌...';
+          nextBtn.disabled = true;
+          nextBtn.style.opacity = '0.7';
+        }
+        nextBtn.addEventListener('click', () => {
+          if (state.mp.active && !state.mp.isHost) return;
           playCardSound();
           startNewDeal(true);
         });
       }
 
 
-      function createSideCardHTML(card, faceDown = false) {
+      function createSideCardHTML(card, faceDown = false, { playable = false, disabled = false } = {}) {
         if (faceDown) {
           return `<div class="playing-card card-back card-side"></div>`;
         }
         const info = SUIT_INFO[card.suit];
+        const cls = ['playing-card', 'card-side', info.colorClass, playable ? 'playable' : '', disabled ? 'disabled-card' : ''].filter(Boolean).join(' ');
         return `
-          <div class="playing-card card-side ${info.colorClass}">
+          <div class="${cls}" ${playable ? `data-card-id="${card.id}"` : ''}>
             <div class="card-side-corner">
               <span class="card-rank-txt">${card.rank}</span>
               <span class="card-suit-txt">${info.symbol}</span>
@@ -2743,6 +3435,10 @@
         document.getElementById('score-ew').textContent = state.scoreEW;
 
         SEATS.forEach(s => {
+          const nameEl = document.getElementById(`seat-name-${s}`);
+          if (nameEl) nameEl.textContent = getSeatDisplayName(s);
+          const mobNameEl = document.getElementById(`seat-name-${s}-mob`);
+          if (mobNameEl) mobNameEl.textContent = getSeatDisplayName(s);
           document.getElementById(`hcp-${s}`).textContent = state.hcpVerified ? state.hcp[s] : '?';
           const badge = document.getElementById(`badge-${s}`);
           if (badge) {
@@ -2805,12 +3501,10 @@
         } else if (state.phase === 'CONTRACT') {
           statusEl.textContent = '請選擇王牌花色與目標合約';
         } else if (state.phase === 'PLAYING') {
-          if (state.turnSeat === 'S') {
-            statusEl.textContent = '輪到你 (南家) 出牌！請點擊發亮的合法手牌';
-          } else if (state.turnSeat === 'N' && state.declaringSide === 'NS') {
-            statusEl.textContent = '輪到北家出牌！請點擊北家的合法手牌';
+          if (state.turnSeat && isUserControlledSeat(state.turnSeat)) {
+            statusEl.textContent = `輪到你控制 ${SEAT_NAMES[state.turnSeat]} 出牌！請點擊發亮的合法手牌`;
           } else if (state.turnSeat) {
-            statusEl.textContent = `等待 ${SEAT_NAMES[state.turnSeat]} 思考出牌...`;
+            statusEl.textContent = `等待 ${getSeatDisplayName(state.turnSeat)} 思考出牌...`;
           } else {
             statusEl.textContent = '結算本墩勝負...';
           }
@@ -2835,12 +3529,26 @@
         });
       }
 
+      function isHandVisibleToMe(seat) {
+        if (!state.mp.active) {
+          if (seat === 'S') return true;
+          if (seat === 'N') return (state.declaringSide === 'NS' && state.dummyRevealed) || (state.dummy === 'N' && state.dummyRevealed) || state.phase === 'ROUND_OVER';
+          return (state.dummy === seat && state.dummyRevealed) || state.phase === 'ROUND_OVER';
+        }
+        if (seat === state.mp.mySeat) return true;
+        if (state.dummy === seat && state.dummyRevealed) return true;
+        if (state.phase === 'ROUND_OVER' || state.phase === 'REPLAY') return true;
+        return false;
+      }
+
       function renderSouthHand() {
         const container = document.getElementById('hand-S');
-        const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === 'S';
+        const visible = isHandVisibleToMe('S');
+        const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === 'S' && isUserControlledSeat('S');
         const legalIds = isMyTurn ? new Set(getLegalCards('S').map(c => c.id)) : new Set();
 
         container.innerHTML = state.hands.S.map(c => {
+          if (!visible) return createCardHTML(c, { faceDown: true, mini: true, overlap: true });
           const playable = isMyTurn && legalIds.has(c.id);
           const disabled = isMyTurn && !legalIds.has(c.id);
           return createCardHTML(c, { playable, disabled, overlap: true });
@@ -2848,15 +3556,15 @@
 
         if (isMyTurn) {
           container.querySelectorAll('.playable').forEach(el => {
-            el.addEventListener('click', () => playCard('S', el.dataset.cardId));
+            el.addEventListener('click', () => playCard('S', el.dataset.cardId, true));
           });
         }
       }
 
       function renderNorthHand() {
         const container = document.getElementById('hand-N');
-        const isNorthVisible = (state.declaringSide === 'NS' && state.dummyRevealed) || (state.dummy === 'N' && state.dummyRevealed) || state.phase === 'ROUND_OVER';
-        const isNorthTurn = state.phase === 'PLAYING' && state.turnSeat === 'N' && state.declaringSide === 'NS';
+        const isNorthVisible = isHandVisibleToMe('N');
+        const isNorthTurn = state.phase === 'PLAYING' && state.turnSeat === 'N' && isUserControlledSeat('N');
         const legalIds = isNorthTurn ? new Set(getLegalCards('N').map(c => c.id)) : new Set();
 
         container.innerHTML = state.hands.N.map(c => {
@@ -2870,7 +3578,7 @@
 
         if (isNorthTurn) {
           container.querySelectorAll('.playable').forEach(el => {
-            el.addEventListener('click', () => playCard('N', el.dataset.cardId));
+            el.addEventListener('click', () => playCard('N', el.dataset.cardId, true));
           });
         }
       }
@@ -2878,10 +3586,12 @@
       function renderSideHand(seat) {
         const container = document.getElementById(`hand-${seat}`);
         const mobContainer = document.getElementById(`hand-${seat}-mob`);
-        const isDummyVisible = (state.dummy === seat && state.dummyRevealed) || state.phase === 'ROUND_OVER';
+        const isVisible = isHandVisibleToMe(seat);
+        const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === seat && isUserControlledSeat(seat);
+        const legalIds = isMyTurn ? new Set(getLegalCards(seat).map(c => c.id)) : new Set();
         const cards = state.hands[seat];
 
-        if (!isDummyVisible) {
+        if (!isVisible) {
           container.innerHTML = cards.map(c => createSideCardHTML(c, true)).join('');
           if (mobContainer) {
             let mobHtml = '';
@@ -2891,12 +3601,28 @@
             mobContainer.innerHTML = mobHtml;
           }
         } else {
-          container.innerHTML = cards.map(c => createSideCardHTML(c, false)).join('');
+          container.innerHTML = cards.map(c => {
+            const playable = isMyTurn && legalIds.has(c.id);
+            const disabled = isMyTurn && !legalIds.has(c.id);
+            return createSideCardHTML(c, false, { playable, disabled });
+          }).join('');
           if (mobContainer) {
             mobContainer.innerHTML = cards.map(c => {
-              const html = createCardHTML(c, { mini: true, overlap: false });
+              const playable = isMyTurn && legalIds.has(c.id);
+              const disabled = isMyTurn && !legalIds.has(c.id);
+              const html = createCardHTML(c, { playable, disabled, mini: true, overlap: false });
               return html.replace('playing-card ', 'playing-card card-mob-overlap ');
             }).join('');
+          }
+          if (isMyTurn) {
+            container.querySelectorAll('.playable').forEach(el => {
+              el.addEventListener('click', () => playCard(seat, el.dataset.cardId, true));
+            });
+            if (mobContainer) {
+              mobContainer.querySelectorAll('.playable').forEach(el => {
+                el.addEventListener('click', () => playCard(seat, el.dataset.cardId, true));
+              });
+            }
           }
         }
       }
@@ -2908,7 +3634,52 @@
         }
       });
 
+      const mpModal = document.getElementById('mp-modal');
+      document.getElementById('btn-multiplayer').addEventListener('click', () => {
+        mpModal.classList.remove('hidden');
+        if (state.mp.active) renderMPLobby();
+      });
+      document.getElementById('btn-close-mp').addEventListener('click', () => {
+        mpModal.classList.add('hidden');
+      });
+      mpModal.addEventListener('click', (e) => {
+        if (e.target === mpModal) mpModal.classList.add('hidden');
+      });
+
+      function getMPInputs() {
+        const nickname = document.getElementById('mp-nickname').value.trim();
+        const rawCode = document.getElementById('mp-room-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!nickname) {
+          showMPConnectError('請先輸入你的個人暱稱！');
+          return null;
+        }
+        if (!rawCode) {
+          showMPConnectError('請輸入自訂的房間號碼（英文或數字）！');
+          return null;
+        }
+        return { nickname, roomCode: rawCode };
+      }
+
+      document.getElementById('btn-mp-host').addEventListener('click', () => {
+        const inp = getMPInputs();
+        if (inp) connectAsHost(inp.nickname, inp.roomCode);
+      });
+      document.getElementById('btn-mp-join').addEventListener('click', () => {
+        const inp = getMPInputs();
+        if (inp) connectAsGuest(inp.nickname, inp.roomCode);
+      });
+      document.getElementById('btn-mp-leave').addEventListener('click', leaveMultiplayer);
+      document.getElementById('btn-mp-start').addEventListener('click', () => {
+        if (!state.mp.active || !state.mp.isHost) return;
+        mpModal.classList.add('hidden');
+        state.scoreNS = 0;
+        state.scoreEW = 0;
+        state.dealNumber = 1;
+        startNewDeal(false);
+      });
+
       document.getElementById('btn-new-deal').addEventListener('click', () => {
+        if (state.mp.active && !state.mp.isHost) return;
         ensureAudio();
         playCardSound();
         startNewDeal(true);
