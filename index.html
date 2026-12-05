@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>迷你橋牌 Mini-Bridge</title>
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.3.2/dist/peerjs.min.js"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1753,9 +1752,9 @@
           roomCode: '',
           myName: '',
           mySeat: 'S',
-          peer: null,
-          hostConn: null,
-          conns: [],
+          myId: 'p_' + Math.random().toString(36).slice(2, 10),
+          ws: null,
+          pingTimer: null,
           seats: {
             N: { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false },
             E: { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false },
@@ -1817,13 +1816,75 @@
         return state.mp.seats[seat].type === 'human';
       }
 
+      function strToUtf8Bytes(str) {
+        const utf8 = unescape(encodeURIComponent(str));
+        const arr = new Uint8Array(utf8.length);
+        for (let i = 0; i < utf8.length; i++) arr[i] = utf8.charCodeAt(i);
+        return arr;
+      }
+
+      function utf8BytesToStr(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return decodeURIComponent(escape(bin));
+      }
+
+      function mqttEncodeVarLen(len) {
+        const out = [];
+        do {
+          let b = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) b |= 128;
+          out.push(b);
+        } while (len > 0);
+        return out;
+      }
+
+      function mqttEncodeStr(str) {
+        const b = strToUtf8Bytes(str);
+        return [(b.length >> 8) & 0xff, b.length & 0xff, ...b];
+      }
+
+      function mqttBuildConnect(clientId) {
+        const varHeader = [0, 4, 77, 81, 84, 84, 4, 2, 0, 60];
+        const payload = mqttEncodeStr(clientId);
+        const body = [...varHeader, ...payload];
+        return new Uint8Array([0x10, ...mqttEncodeVarLen(body.length), ...body]);
+      }
+
+      function mqttBuildSubscribe(topic) {
+        const body = [0, 1, ...mqttEncodeStr(topic), 0];
+        return new Uint8Array([0x82, ...mqttEncodeVarLen(body.length), ...body]);
+      }
+
+      function mqttBuildPublish(topic, jsonStr) {
+        const t = mqttEncodeStr(topic);
+        const p = strToUtf8Bytes(jsonStr);
+        const len = t.length + p.length;
+        const header = [0x30, ...mqttEncodeVarLen(len)];
+        const out = new Uint8Array(header.length + len);
+        out.set(header, 0);
+        out.set(t, header.length);
+        out.set(p, header.length + t.length);
+        return out;
+      }
+
+      function mqttRoomTopic(roomCode) {
+        return `minibridge/v1/room/${roomCode}`;
+      }
+
+      function sendMPMessage(obj) {
+        const ws = state.mp.ws;
+        if (!ws || ws.readyState !== 1) return;
+        const msg = Object.assign({}, obj, { senderId: state.mp.myId });
+        try {
+          ws.send(mqttBuildPublish(mqttRoomTopic(state.mp.roomCode), JSON.stringify(msg)));
+        } catch (e) {}
+      }
+
       function broadcastMP(payload) {
         if (!state.mp.active || !state.mp.isHost) return;
-        state.mp.conns.forEach(item => {
-          if (item.conn && item.conn.open) {
-            try { item.conn.send(payload); } catch (e) {}
-          }
-        });
+        sendMPMessage(payload);
       }
 
       function broadcastMPState() {
@@ -1965,9 +2026,9 @@
           btn.addEventListener('click', () => {
             const seat = btn.dataset.mpSeat;
             if (state.mp.isHost) {
-              hostAssignSeat(seat, 'host', state.mp.myName);
-            } else if (state.mp.hostConn && state.mp.hostConn.open) {
-              state.mp.hostConn.send({ type: 'CLAIM_SEAT', seat, name: state.mp.myName });
+              hostAssignSeat(seat, state.mp.myId, state.mp.myName);
+            } else {
+              sendMPMessage({ type: 'CLAIM_SEAT', seat, peerId: state.mp.myId, name: state.mp.myName });
             }
           });
         });
@@ -1981,20 +2042,29 @@
           }
         });
         state.mp.seats[targetSeat] = { type: 'human', name, peerId, hcpDone: false };
-        if (peerId === 'host') state.mp.mySeat = targetSeat;
+        if (peerId === state.mp.myId) state.mp.mySeat = targetSeat;
         renderMPLobby();
         broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
       }
 
-      function leaveMultiplayer() {
-        if (state.mp.peer) {
-          try { state.mp.peer.destroy(); } catch (e) {}
+      function cleanupOldPeer() {
+        if (state.mp.pingTimer) {
+          clearInterval(state.mp.pingTimer);
+          state.mp.pingTimer = null;
         }
+        if (state.mp.ws) {
+          try { state.mp.ws.onclose = null; state.mp.ws.close(); } catch (e) {}
+          state.mp.ws = null;
+        }
+      }
+
+      function leaveMultiplayer() {
+        if (state.mp.active && !state.mp.isHost) {
+          sendMPMessage({ type: 'LEAVE_ROOM', peerId: state.mp.myId });
+        }
+        cleanupOldPeer();
         state.mp.active = false;
         state.mp.isHost = false;
-        state.mp.peer = null;
-        state.mp.hostConn = null;
-        state.mp.conns = [];
         state.mp.mySeat = 'S';
         SEATS.forEach(s => {
           state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
@@ -2015,253 +2085,260 @@
         box.classList.remove('hidden');
       }
 
-      function ensurePeerJSLoaded(cb) {
-        if (typeof Peer !== 'undefined') {
-          cb(true);
+      function openRoomSocket(roomCode, onReady, onMessage, onFail) {
+        if (typeof WebSocket === 'undefined') {
+          onFail('此瀏覽器不支援 WebSocket 連線。');
           return;
         }
-        const urls = [
-          'https://unpkg.com/peerjs@1.3.2/dist/peerjs.min.js',
-          'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.3.2/peerjs.min.js',
-          'https://cdn.jsdelivr.net/npm/peerjs@1.3.2/dist/peerjs.min.js'
+        cleanupOldPeer();
+        const brokers = [
+          'wss://broker.emqx.io:8084/mqtt',
+          'wss://broker.hivemq.com:8884/mqtt'
         ];
-        let idx = 0;
-        function tryNext() {
-          if (typeof Peer !== 'undefined') { cb(true); return; }
-          if (idx >= urls.length) { cb(false); return; }
-          const script = document.createElement('script');
-          script.src = urls[idx++];
-          script.onload = () => {
-            if (typeof Peer !== 'undefined') cb(true);
-            else tryNext();
+        let bIdx = 0;
+
+        function tryBroker() {
+          if (bIdx >= brokers.length) {
+            onFail('無法連線至多人配對伺服器，請確認網路連線正常後重試。');
+            return;
+          }
+          const url = brokers[bIdx++];
+          let connected = false;
+          let ws = null;
+          try {
+            ws = new WebSocket(url, 'mqtt');
+            ws.binaryType = 'arraybuffer';
+          } catch (e) {
+            tryBroker();
+            return;
+          }
+          state.mp.ws = ws;
+
+          const connTimer = setTimeout(() => {
+            if (!connected) {
+              try { ws.close(); } catch (e) {}
+              tryBroker();
+            }
+          }, 6000);
+
+          ws.onopen = () => {
+            ws.send(mqttBuildConnect('mb_' + state.mp.myId + '_' + Date.now().toString(36)));
           };
-          script.onerror = tryNext;
-          document.head.appendChild(script);
-        }
-        tryNext();
-      }
 
-      function cleanupOldPeer() {
-        if (state.mp.peer) {
-          try { state.mp.peer.destroy(); } catch (e) {}
-          state.mp.peer = null;
-        }
-        state.mp.hostConn = null;
-        state.mp.conns = [];
-      }
+          ws.onmessage = (evt) => {
+            const bytes = new Uint8Array(evt.data);
+            let off = 0;
+            while (off < bytes.length) {
+              const header = bytes[off++];
+              let mult = 1, remLen = 0, b;
+              do {
+                b = bytes[off++];
+                remLen += (b & 127) * mult;
+                mult *= 128;
+              } while ((b & 128) !== 0 && off < bytes.length);
 
-      function hasWebRTCSupport() {
-        return !!(window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection);
+              const pktEnd = off + remLen;
+              const type = header & 0xf0;
+
+              if (type === 0x20) {
+                // CONNACK
+                if (bytes[off + 1] === 0) {
+                  ws.send(mqttBuildSubscribe(mqttRoomTopic(roomCode)));
+                } else {
+                  clearTimeout(connTimer);
+                  tryBroker();
+                  return;
+                }
+              } else if (type === 0x90) {
+                // SUBACK -> ready!
+                if (!connected) {
+                  connected = true;
+                  clearTimeout(connTimer);
+                  state.mp.pingTimer = setInterval(() => {
+                    if (ws.readyState === 1) {
+                      try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
+                    }
+                  }, 25000);
+                  onReady();
+                }
+              } else if (type === 0x30) {
+                // PUBLISH
+                const tLen = (bytes[off] << 8) | bytes[off + 1];
+                let pStart = off + 2 + tLen;
+                if ((header & 0x06) > 0) pStart += 2;
+                const payloadBytes = bytes.subarray(pStart, pktEnd);
+                try {
+                  const msg = JSON.parse(utf8BytesToStr(payloadBytes));
+                  if (msg && msg.senderId !== state.mp.myId) {
+                    onMessage(msg);
+                  }
+                } catch (e) {}
+              }
+              off = pktEnd;
+            }
+          };
+
+          ws.onerror = () => {
+            if (!connected) {
+              clearTimeout(connTimer);
+              tryBroker();
+            }
+          };
+
+          ws.onclose = () => {
+            if (!connected) {
+              clearTimeout(connTimer);
+              tryBroker();
+            }
+          };
+        }
+
+        tryBroker();
       }
 
       function connectAsHost(nickname, roomCode) {
-        if (!hasWebRTCSupport()) {
-          showMPConnectError('目前瀏覽器不支援 WebRTC 連線（若使用 LINE 或 App 內建瀏覽器，請改用 Safari 或 Chrome 開啟）。');
-          return;
-        }
         const box = document.getElementById('mp-connect-msg');
         box.className = 'feedback-box feedback-hint';
         box.textContent = '正在建立房間中...';
         box.classList.remove('hidden');
 
-        ensurePeerJSLoaded((loaded) => {
-          if (!loaded) {
-            showMPConnectError('連線元件載入失敗，請確認網路連線正常後重試。');
-            return;
-          }
-          cleanupOldPeer();
-          const hostId = `minibridge-room-${roomCode}-host`;
-          let opened = false;
-          const timer = setTimeout(() => {
-            if (!opened) {
-              cleanupOldPeer();
-              showMPConnectError('連線至配對伺服器逾時，請稍後再試或更換網路環境。');
-            }
-          }, 12000);
+        state.mp.roomCode = roomCode;
+        state.mp.myName = nickname;
 
-          try {
-            const peer = new Peer(hostId, {
-              config: {
-                iceServers: [
-                  { urls: 'stun:stun.l.google.com:19302' },
-                  { urls: 'stun:stun1.l.google.com:19302' }
-                ]
-              }
+        openRoomSocket(
+          roomCode,
+          () => {
+            state.mp.active = true;
+            state.mp.isHost = true;
+            state.mp.mySeat = 'S';
+            SEATS.forEach(s => {
+              state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
             });
-            state.mp.peer = peer;
-            peer.on('open', () => {
-              opened = true;
-              clearTimeout(timer);
-              state.mp.active = true;
-              state.mp.isHost = true;
-              state.mp.roomCode = roomCode;
-              state.mp.myName = nickname;
-              state.mp.mySeat = 'S';
-              state.mp.conns = [];
-              SEATS.forEach(s => {
-                state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
-              });
-              state.mp.seats.S = { type: 'human', name: nickname, peerId: 'host', hcpDone: false };
+            state.mp.seats.S = { type: 'human', name: nickname, peerId: state.mp.myId, hcpDone: false };
 
-              const btn = document.getElementById('btn-multiplayer');
-              btn.textContent = `🌐 房:${roomCode}`;
-              btn.classList.add('mp-active');
-              box.classList.add('hidden');
-              document.getElementById('mp-step-connect').classList.add('hidden');
-              document.getElementById('mp-step-lobby').classList.remove('hidden');
-              renderMPLobby();
-            });
-
-            peer.on('connection', (conn) => {
-              const guestName = (conn.metadata && conn.metadata.name) ? conn.metadata.name : '玩家';
-              state.mp.conns.push({ conn, peerId: conn.peer, name: guestName });
-
-              conn.on('open', () => {
+            const btn = document.getElementById('btn-multiplayer');
+            btn.textContent = `🌐 房:${roomCode}`;
+            btn.classList.add('mp-active');
+            box.classList.add('hidden');
+            document.getElementById('mp-step-connect').classList.add('hidden');
+            document.getElementById('mp-step-lobby').classList.remove('hidden');
+            renderMPLobby();
+          },
+          (msg) => {
+            if (!msg || !msg.type) return;
+            if (msg.type === 'JOIN_REQ') {
+              const existing = SEATS.find(s => state.mp.seats[s].peerId === msg.peerId);
+              if (existing) {
+                broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
+              } else {
                 const freeSeat = ['N', 'E', 'W', 'S'].find(s => state.mp.seats[s].type === 'ai');
                 if (freeSeat) {
-                  hostAssignSeat(freeSeat, conn.peer, guestName);
+                  hostAssignSeat(freeSeat, msg.peerId, msg.name || '玩家');
                 } else {
-                  conn.send({ type: 'LOBBY_SYNC', seats: state.mp.seats });
+                  broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
                 }
-              });
-
-              conn.on('data', (msg) => {
-                if (!msg || !msg.type) return;
-                if (msg.type === 'CLAIM_SEAT') {
-                  hostAssignSeat(msg.seat, conn.peer, msg.name || guestName);
-                } else if (msg.type === 'HCP_DONE') {
-                  if (state.mp.seats[msg.seat]) {
-                    state.mp.seats[msg.seat].hcpDone = true;
-                    checkAllHumansHcpDone();
-                  }
-                } else if (msg.type === 'SET_CONTRACT') {
-                  state.contract = msg.contract;
-                  beginPlayPhase();
-                } else if (msg.type === 'PLAY_CARD') {
-                  playCard(msg.seat, msg.cardId);
-                } else if (msg.type === 'NEXT_ROUND') {
-                  startNewDeal(true);
-                }
-              });
-
-              conn.on('close', () => {
-                state.mp.conns = state.mp.conns.filter(c => c.peerId !== conn.peer);
-                SEATS.forEach(s => {
-                  if (state.mp.seats[s].peerId === conn.peer) {
-                    state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
-                  }
-                });
-                renderMPLobby();
-                broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
-                if (state.phase === 'PLAYING' && !isUserControlledSeat(state.turnSeat)) {
-                  scheduleNextTurnIfAI();
-                }
-              });
-            });
-
-            peer.on('error', (err) => {
-              clearTimeout(timer);
-              if (err && err.type === 'unavailable-id') {
-                showMPConnectError(`房號「${roomCode}」已被使用，請改用其他房號或點「加入房間」。`);
-              } else {
-                showMPConnectError('建立房間失敗：' + (err && (err.message || err.type) ? (err.message || err.type) : '網路錯誤'));
               }
-            });
-          } catch (e) {
-            clearTimeout(timer);
-            showMPConnectError('建立房間發生錯誤：' + (e && e.message ? e.message : '請確認瀏覽器支援 WebRTC'));
-          }
-        });
+              if (state.phase !== 'HCP_INPUT' || state.dealNumber > 1 || document.getElementById('mp-modal').classList.contains('hidden')) {
+                broadcastMPState();
+              }
+            } else if (msg.type === 'CLAIM_SEAT') {
+              hostAssignSeat(msg.seat, msg.peerId || msg.senderId, msg.name || '玩家');
+            } else if (msg.type === 'LEAVE_ROOM') {
+              SEATS.forEach(s => {
+                if (state.mp.seats[s].peerId === msg.peerId) {
+                  state.mp.seats[s] = { type: 'ai', name: '電腦 AI', peerId: null, hcpDone: false };
+                }
+              });
+              renderMPLobby();
+              broadcastMP({ type: 'LOBBY_SYNC', seats: state.mp.seats });
+              if (state.phase === 'PLAYING' && isSeatControlledByAI(state.turnSeat)) {
+                scheduleNextTurnIfAI();
+              }
+            } else if (msg.type === 'HCP_DONE') {
+              if (state.mp.seats[msg.seat]) {
+                state.mp.seats[msg.seat].hcpDone = true;
+                checkAllHumansHcpDone();
+              }
+            } else if (msg.type === 'SET_CONTRACT') {
+              state.contract = msg.contract;
+              beginPlayPhase();
+            } else if (msg.type === 'PLAY_CARD') {
+              playCard(msg.seat, msg.cardId);
+            }
+          },
+          (errMsg) => showMPConnectError(errMsg)
+        );
       }
 
       function connectAsGuest(nickname, roomCode) {
-        if (!hasWebRTCSupport()) {
-          showMPConnectError('目前瀏覽器不支援 WebRTC 連線（若使用 LINE 或 App 內建瀏覽器，請改用 Safari 或 Chrome 開啟）。');
-          return;
-        }
         const box = document.getElementById('mp-connect-msg');
         box.className = 'feedback-box feedback-hint';
         box.textContent = `正在加入房間 ${roomCode}...`;
         box.classList.remove('hidden');
 
-        ensurePeerJSLoaded((loaded) => {
-          if (!loaded) {
-            showMPConnectError('連線元件載入失敗，請確認網路連線正常後重試。');
-            return;
-          }
-          cleanupOldPeer();
-          const hostId = `minibridge-room-${roomCode}-host`;
-          let joined = false;
-          const timer = setTimeout(() => {
-            if (!joined) {
-              cleanupOldPeer();
-              showMPConnectError('加入房間逾時，請確認房號正確且房主仍在線。');
-            }
-          }, 12000);
+        state.mp.roomCode = roomCode;
+        state.mp.myName = nickname;
+        let joined = false;
+        let retryTimer = null;
+        let failTimer = null;
 
-          try {
-            const peer = new Peer({
-              config: {
-                iceServers: [
-                  { urls: 'stun:stun.l.google.com:19302' },
-                  { urls: 'stun:stun1.l.google.com:19302' }
-                ]
+        openRoomSocket(
+          roomCode,
+          () => {
+            sendMPMessage({ type: 'JOIN_REQ', peerId: state.mp.myId, name: nickname });
+            retryTimer = setTimeout(() => {
+              if (!joined) sendMPMessage({ type: 'JOIN_REQ', peerId: state.mp.myId, name: nickname });
+            }, 3000);
+            failTimer = setTimeout(() => {
+              if (!joined) {
+                cleanupOldPeer();
+                showMPConnectError(`找不到房號「${roomCode}」，請確認房主已建立房間並停留在房間內。`);
               }
-            });
-            state.mp.peer = peer;
-            peer.on('open', () => {
-              const conn = peer.connect(hostId, { metadata: { name: nickname } });
-              state.mp.hostConn = conn;
-              conn.on('open', () => {
+            }, 9000);
+          },
+          (msg) => {
+            if (!msg || !msg.type) return;
+            if (msg.type === 'LOBBY_SYNC') {
+              if (!joined) {
                 joined = true;
-                clearTimeout(timer);
+                clearTimeout(retryTimer);
+                clearTimeout(failTimer);
                 state.mp.active = true;
                 state.mp.isHost = false;
-                state.mp.roomCode = roomCode;
-                state.mp.myName = nickname;
-
                 const btn = document.getElementById('btn-multiplayer');
                 btn.textContent = `🌐 房:${roomCode}`;
                 btn.classList.add('mp-active');
                 box.classList.add('hidden');
                 document.getElementById('mp-step-connect').classList.add('hidden');
                 document.getElementById('mp-step-lobby').classList.remove('hidden');
-              });
-
-              conn.on('data', (msg) => {
-                if (!msg || !msg.type) return;
-                if (msg.type === 'LOBBY_SYNC') {
-                  state.mp.seats = msg.seats;
-                  const mySeat = SEATS.find(s => state.mp.seats[s].peerId === peer.id);
-                  if (mySeat) state.mp.mySeat = mySeat;
-                  renderMPLobby();
-                } else if (msg.type === 'STATE_SYNC') {
-                  const mySeat = SEATS.find(s => msg.payload.seats[s].peerId === peer.id);
-                  if (mySeat) state.mp.mySeat = mySeat;
-                  applyMPState(msg.payload);
-                }
-              });
-
-              conn.on('close', () => {
-                clearTimeout(timer);
-                showMPConnectError('與房主的連線已中斷。');
-                leaveMultiplayer();
-              });
-            });
-
-            peer.on('error', (err) => {
-              clearTimeout(timer);
-              if (err && err.type === 'peer-unavailable') {
-                showMPConnectError(`找不到房號「${roomCode}」，請確認房主已建立房間。`);
-              } else {
-                showMPConnectError('加入房間失敗：' + (err && (err.message || err.type) ? (err.message || err.type) : '網路錯誤'));
               }
-            });
-          } catch (e) {
-            clearTimeout(timer);
-            showMPConnectError('加入房間發生錯誤：' + (e && e.message ? e.message : '請確認瀏覽器支援 WebRTC'));
+              state.mp.seats = msg.seats;
+              const mySeat = SEATS.find(s => state.mp.seats[s].peerId === state.mp.myId);
+              if (mySeat) state.mp.mySeat = mySeat;
+              renderMPLobby();
+            } else if (msg.type === 'STATE_SYNC') {
+              if (!joined) {
+                joined = true;
+                clearTimeout(retryTimer);
+                clearTimeout(failTimer);
+                state.mp.active = true;
+                state.mp.isHost = false;
+                const btn = document.getElementById('btn-multiplayer');
+                btn.textContent = `🌐 房:${roomCode}`;
+                btn.classList.add('mp-active');
+                box.classList.add('hidden');
+              }
+              const mySeat = SEATS.find(s => msg.payload.seats[s].peerId === state.mp.myId);
+              if (mySeat) state.mp.mySeat = mySeat;
+              applyMPState(msg.payload);
+            }
+          },
+          (errMsg) => {
+            clearTimeout(retryTimer);
+            clearTimeout(failTimer);
+            showMPConnectError(errMsg);
           }
-        });
+        );
       }
 
       function checkAllHumansHcpDone() {
@@ -2411,10 +2488,10 @@
               state.mp.seats[targetSeat].hcpDone = true;
               showHcpWaitingModal();
               checkAllHumansHcpDone();
-            } else if (state.mp.hostConn && state.mp.hostConn.open) {
+            } else if (state.mp.ws && state.mp.ws.readyState === 1) {
               state.mp.seats[targetSeat].hcpDone = true;
               showHcpWaitingModal();
-              state.mp.hostConn.send({ type: 'HCP_DONE', seat: targetSeat });
+              sendMPMessage({ type: 'HCP_DONE', seat: targetSeat });
             } else {
               feedbackEl.className = 'feedback-box feedback-err';
               feedbackEl.textContent = '⚠️ 與房主的連線已中斷，請重新加入房間。';
@@ -2666,8 +2743,8 @@
               targetTricks,
               label: `${prefix}${SUIT_INFO[selectedSuit].symbol}`
             };
-            if (state.mp.active && !state.mp.isHost && state.mp.hostConn && state.mp.hostConn.open) {
-              state.mp.hostConn.send({ type: 'SET_CONTRACT', contract: newContract });
+            if (state.mp.active && !state.mp.isHost && state.mp.ws && state.mp.ws.readyState === 1) {
+              sendMPMessage({ type: 'SET_CONTRACT', contract: newContract });
               showWaitingModal('已送出合約，準備開始打牌...');
               return;
             }
@@ -2937,8 +3014,8 @@
       function playCard(seat, cardId, fromClick = false) {
         if (state.phase !== 'PLAYING' || state.turnSeat !== seat) return;
         if (fromClick && state.mp.active && !state.mp.isHost) {
-          if (state.mp.hostConn && state.mp.hostConn.open) {
-            state.mp.hostConn.send({ type: 'PLAY_CARD', seat, cardId });
+          if (state.mp.ws && state.mp.ws.readyState === 1) {
+            sendMPMessage({ type: 'PLAY_CARD', seat, cardId });
           }
           return;
         }
