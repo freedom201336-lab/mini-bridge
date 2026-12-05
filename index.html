@@ -543,42 +543,118 @@
     }
 
     .card-top-corner {
+      position: absolute;
+      top: 3px;
+      left: 4px;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       line-height: 1;
+      z-index: 2;
     }
     .card-rank-txt {
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10px;
+      letter-spacing: -0.03em;
     }
     .card-suit-txt {
-      font-size: 10px;
+      font-size: 6.5px;
+      margin-top: 1px;
+      opacity: 0.9;
     }
     .card-center-suit {
-      align-self: center;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
       font-size: 17px;
       line-height: 1;
+    }
+    .card-pips-box {
+      position: absolute;
+      inset: 10px 14px 10px 14px;
+      pointer-events: none;
+    }
+    .card-pip {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      line-height: 1;
+    }
+    .card-pip.flip {
+      transform: translate(-50%, -50%) rotate(180deg);
+    }
+    .card-ace-box {
+      position: absolute;
+      inset: 12px 13px 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .card-ace-box svg {
+      width: 100%;
+      height: 100%;
+    }
+    .court-frame {
+      position: absolute;
+      inset: 11px 14px 11px 14px;
+      border: 1px solid rgba(217, 119, 6, 0.55);
+      border-radius: 4px;
+      background: linear-gradient(160deg, rgba(254, 243, 199, 0.45) 0%, rgba(255, 255, 255, 0.25) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .court-frame svg {
+      width: 92%;
+      height: 92%;
+    }
+    .card-mini .card-pips-box {
+      inset: 10px 5px 4px 10px;
+    }
+    .card-mini .card-pip {
+      font-size: 5.5px;
+    }
+    .card-mini .card-ace-box {
+      inset: 10px 4px 4px 8px;
+    }
+    .card-mini .court-frame {
+      inset: 10px 4px 4px 8px;
+    }
+    @media (max-width: 639px) {
+      .card-pips-box { inset: 9px 7px 6px 12px; }
+      .card-pip { font-size: 7px; }
+      .card-ace-box { inset: 10px 6px 6px 10px; }
+      .court-frame { inset: 10px 6px 6px 10px; }
     }
     .card-bottom-corner {
       display: none;
     }
     @media (min-width: 640px) {
-      .card-rank-txt { font-size: 13px; }
-      .card-suit-txt { font-size: 12px; }
+      .card-rank-txt { font-size: 12px; }
+      .card-suit-txt { font-size: 7.5px; }
       .card-center-suit { font-size: 22px; }
       .card-bottom-corner {
+        position: absolute;
+        bottom: 3px;
+        right: 4px;
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
+        align-items: center;
         line-height: 1;
         transform: rotate(180deg);
+        z-index: 2;
       }
     }
     .card-mini .card-rank-txt { font-size: 10px; }
     .card-mini .card-suit-txt { font-size: 9px; }
     .card-mini .card-center-suit { font-size: 14px; }
-    .card-mini .card-bottom-corner { display: none; }
+    .card-mini .card-bottom-corner,
+    .card-overlap-h .card-bottom-corner,
+    .card-mob-overlap .card-bottom-corner { display: none !important; }
 
     .suit-red { color: #dc2626; }
     .suit-black { color: #0f172a; }
@@ -1475,7 +1551,50 @@
         } catch (e) {}
       }
 
-      function playCardSound() { playTone(340, 0.06, 'triangle', 0.07); }
+      function playCardSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          // Crisp paper-on-felt snap (filtered noise burst)
+          const bufLen = Math.floor(ctx.sampleRate * 0.055);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            const env = Math.pow(1 - i / bufLen, 2.2);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1150, now);
+          filter.Q.setValueAtTime(1.1, now);
+
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.28, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+          noise.start(now);
+
+          // Soft felt table thump
+          const osc = ctx.createOscillator();
+          const thumpGain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(125, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.04);
+          thumpGain.gain.setValueAtTime(0.14, now);
+          thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(thumpGain);
+          thumpGain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.048);
+        } catch (e) {}
+      }
       function playCorrectSound() {
         playTone(523.25, 0.09, 'sine', 0.08);
         setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 75);
@@ -1997,16 +2116,33 @@
               rating = 'good';
               message = '先拿確定贏墩並觀察夢家牌型，防守穩健！';
             } else {
-              const suitCount = legal.filter(c => c.suit === chosenCard.suit).length;
-              if (suitCount <= 2 && RANK_VALUE[chosenCard.rank] >= 12 && RANK_VALUE[chosenCard.rank] <= 13) {
-                rating = 'warn';
+              const sameSuitCards = legal.filter(c => c.suit === chosenCard.suit);
+              const suitCount = sameSuitCards.length;
+              const hasTouchingHonor = (chosenCard.rank === 'K' && sameSuitCards.some(c => c.rank === 'Q')) ||
+                                       (chosenCard.rank === 'Q' && sameSuitCards.some(c => c.rank === 'J'));
+              if (suitCount <= 2 && !hasTouchingHonor && RANK_VALUE[chosenCard.rank] >= 12 && RANK_VALUE[chosenCard.rank] <= 13) {
                 const longSuitPool = nonTrumps.length > 0 ? nonTrumps : legal;
                 const counts = {};
                 longSuitPool.forEach(c => { counts[c.suit] = (counts[c.suit] || 0) + 1; });
-                const bestSuit = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-                const bestCard = longSuitPool.filter(c => c.suit === bestSuit).sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
-                recommended = bestCard;
-                message = `短門孤張 K/Q 容易送墩給莊家，防守首引建議改出長門（如 ${cardLabel(bestCard)}）。`;
+                const otherLongSuits = Object.keys(counts)
+                  .filter(st => st !== chosenCard.suit && counts[st] >= 3 && counts[st] > suitCount)
+                  .sort((a, b) => counts[b] - counts[a]);
+
+                if (otherLongSuits.length > 0) {
+                  const bestSuit = otherLongSuits[0];
+                  const bestCard = longSuitPool.filter(c => c.suit === bestSuit).sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+                  rating = 'warn';
+                  recommended = bestCard;
+                  message = `短門孤張 K/Q 容易送墩給莊家，防守首引建議改出較長的旁門（如 ${cardLabel(bestCard)}）。`;
+                } else if (suitCount === 2) {
+                  const lowInSuit = sameSuitCards.slice().sort((a, b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank])[0];
+                  rating = 'tip';
+                  recommended = lowInSuit;
+                  message = `這門只有 2 張，防守首引建議先出小牌（如 ${cardLabel(lowInSuit)}）保留 ${cardLabel(chosenCard)}，避免白白送墩。`;
+                } else {
+                  rating = 'good';
+                  message = '防守首引合理！';
+                }
               } else {
                 rating = 'good';
                 message = '防守首引合理！';
@@ -2436,6 +2572,83 @@
         `;
       }
 
+      const PIP_LAYOUTS = {
+        '2': [[50, 18, 0], [50, 82, 1]],
+        '3': [[50, 16, 0], [50, 50, 0], [50, 84, 1]],
+        '4': [[26, 18, 0], [74, 18, 0], [26, 82, 1], [74, 82, 1]],
+        '5': [[26, 18, 0], [74, 18, 0], [50, 50, 0], [26, 82, 1], [74, 82, 1]],
+        '6': [[26, 16, 0], [74, 16, 0], [26, 50, 0], [74, 50, 0], [26, 84, 1], [74, 84, 1]],
+        '7': [[26, 16, 0], [74, 16, 0], [50, 33, 0], [26, 50, 0], [74, 50, 0], [26, 84, 1], [74, 84, 1]],
+        '8': [[26, 16, 0], [74, 16, 0], [50, 33, 0], [26, 50, 0], [74, 50, 0], [50, 67, 1], [26, 84, 1], [74, 84, 1]],
+        '9': [[26, 14, 0], [74, 14, 0], [26, 38, 0], [74, 38, 0], [50, 50, 0], [26, 62, 1], [74, 62, 1], [26, 86, 1], [74, 86, 1]],
+        '10': [[26, 14, 0], [74, 14, 0], [50, 26, 0], [26, 38, 0], [74, 38, 0], [26, 62, 1], [74, 62, 1], [50, 74, 1], [26, 86, 1], [74, 86, 1]]
+      };
+
+      function getAceSVG(suit) {
+        const info = SUIT_INFO[suit];
+        const mainColor = (suit === 'H' || suit === 'D') ? '#dc2626' : '#0f172a';
+        const accent = suit === 'S' ? '#d97706' : mainColor;
+        return `<svg viewBox="0 0 60 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="30" cy="38" rx="22" ry="28" stroke="${mainColor}" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.55"/>
+          <path d="M14 20C20 10 40 10 46 20M14 56C20 66 40 66 46 56" stroke="${accent}" stroke-width="1.5" fill="none"/>
+          <path d="M12 28C8 34 8 42 12 48M48 28C52 34 52 42 48 48" stroke="${accent}" stroke-width="1.4" fill="none"/>
+          <circle cx="30" cy="11" r="2" fill="${accent}"/>
+          <circle cx="30" cy="65" r="2" fill="${accent}"/>
+          <text x="30" y="47" text-anchor="middle" font-size="${suit === 'S' ? '30' : '28'}" fill="${mainColor}">${info.symbol}</text>
+        </svg>`;
+      }
+
+      function getCourtSVG(rank, suit) {
+        const mainColor = (suit === 'H' || suit === 'D') ? '#dc2626' : '#0f172a';
+        const robeRed = '#b91c1c';
+        const robeGold = '#eab308';
+        const info = SUIT_INFO[suit];
+
+        let half = '';
+        if (rank === 'K') {
+          half = `
+            <path d="M14 14L19 6L26 11L30 4L34 11L41 6L46 14H14Z" fill="${robeGold}" stroke="${mainColor}" stroke-width="1.5"/>
+            <rect x="14" y="14" width="32" height="4" rx="1" fill="${robeRed}" stroke="${mainColor}" stroke-width="1"/>
+            <circle cx="30" cy="24" r="6.5" fill="#fde68a" stroke="${mainColor}" stroke-width="1.4"/>
+            <path d="M26 23H28M32 23H34M27 27C29 28.5 31 28.5 33 27" stroke="${mainColor}" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M13 38L18 30H42L47 38H13Z" fill="${robeRed}" stroke="${mainColor}" stroke-width="1.3"/>
+            <path d="M20 30L30 38L40 30" stroke="${robeGold}" stroke-width="2" fill="none"/>
+            <path d="M51 12V36M47 18H55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+          `;
+        } else if (rank === 'Q') {
+          half = `
+            <path d="M17 14L22 7L30 11L38 7L43 14H17Z" fill="${robeGold}" stroke="${mainColor}" stroke-width="1.4"/>
+            <circle cx="30" cy="6" r="2" fill="${robeRed}"/>
+            <path d="M20 28C20 17 40 17 40 28" fill="${mainColor}"/>
+            <circle cx="30" cy="23" r="6" fill="#fef3c7" stroke="${mainColor}" stroke-width="1.4"/>
+            <path d="M27 22.5H28.5M31.5 22.5H33M28 26.5C29.5 27.5 30.5 27.5 32 26.5" stroke="${mainColor}" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M14 38L20 29H40L46 38H14Z" fill="${robeRed}" stroke="${mainColor}" stroke-width="1.3"/>
+            <circle cx="30" cy="34" r="3" fill="${robeGold}"/>
+            <circle cx="50" cy="21" r="3" fill="${robeRed}" stroke="${robeGold}" stroke-width="1.2"/>
+            <path d="M50 24V36" stroke="#15803d" stroke-width="1.8"/>
+          `;
+        } else {
+          // J (Jack)
+          half = `
+            <path d="M16 14C17 8 23 5 30 5C37 5 43 8 44 14H16Z" fill="${robeRed}" stroke="${mainColor}" stroke-width="1.4"/>
+            <path d="M14 14H46L44 17H16L14 14Z" fill="${robeGold}" stroke="${mainColor}" stroke-width="1"/>
+            <circle cx="30" cy="23" r="6" fill="#fde68a" stroke="${mainColor}" stroke-width="1.4"/>
+            <path d="M27 22.5H28.5M31.5 22.5H33M28 26.5H32" stroke="${mainColor}" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M14 38L19 29H41L46 38H14Z" fill="${robeGold}" stroke="${mainColor}" stroke-width="1.3"/>
+            <path d="M24 29V38M36 29V38M19 34H41" stroke="${robeRed}" stroke-width="1.8"/>
+            <path d="M51 10V37M48 14L51 9L54 14" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+          `;
+        }
+
+        return `<svg viewBox="0 0 60 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g>${half}</g>
+          <g transform="rotate(180 30 38)">${half}</g>
+          <line x1="6" y1="38" x2="54" y2="38" stroke="${robeGold}" stroke-width="1.2"/>
+          <text x="10" y="13" font-size="10" fill="${mainColor}">${info.symbol}</text>
+          <text x="50" y="71" text-anchor="end" font-size="10" fill="${mainColor}" transform="rotate(180 46 67)">${info.symbol}</text>
+        </svg>`;
+      }
+
       function createCardHTML(card, { playable = false, disabled = false, faceDown = false, mini = false, overlap = false } = {}) {
         if (faceDown) {
           return `<div class="playing-card card-back ${mini ? 'card-mini' : ''} ${overlap ? 'card-overlap-h' : ''}"></div>`;
@@ -2450,13 +2663,25 @@
           disabled ? 'disabled-card' : ''
         ].filter(Boolean).join(' ');
 
+        let centerHtml = `<div class="card-center-suit">${info.symbol}</div>`;
+        if (card.rank === 'A') {
+          centerHtml = `<div class="card-ace-box">${getAceSVG(card.suit)}</div>`;
+        } else if (PIP_LAYOUTS[card.rank]) {
+          const pips = PIP_LAYOUTS[card.rank].map(([x, y, flip]) =>
+            `<span class="card-pip${flip ? ' flip' : ''}" style="left:${x}%;top:${y}%;">${info.symbol}</span>`
+          ).join('');
+          centerHtml = `<div class="card-pips-box">${pips}</div>`;
+        } else if (card.rank === 'J' || card.rank === 'Q' || card.rank === 'K') {
+          centerHtml = `<div class="court-frame">${getCourtSVG(card.rank, card.suit)}</div>`;
+        }
+
         return `
           <div class="${cls}" ${playable ? `data-card-id="${card.id}"` : ''}>
             <div class="card-top-corner">
               <span class="card-rank-txt">${card.rank}</span>
               <span class="card-suit-txt">${info.symbol}</span>
             </div>
-            <div class="card-center-suit">${info.symbol}</div>
+            ${centerHtml}
             <div class="card-bottom-corner">
               <span class="card-rank-txt">${card.rank}</span>
               <span class="card-suit-txt">${info.symbol}</span>
