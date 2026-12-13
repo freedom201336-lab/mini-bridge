@@ -1678,7 +1678,10 @@
       <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #334155;">
         <div>
           <h2 style="margin:0;font-size:18px;font-weight:900;color:#fcd34d;">🏆 迷你橋牌群英榜</h2>
-          <div id="hof-sync-status" style="font-size:11px;color:#38bdf8;margin-top:2px;">☁️ 正在同步跨裝置雲端群英榜...</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+            <div id="hof-sync-status" style="font-size:11px;color:#38bdf8;">☁️ 正在同步跨裝置雲端群英榜...</div>
+            <button id="btn-hof-sync" type="button" style="background:rgba(51,65,85,0.85);border:1px solid #475569;color:#bae6fd;border-radius:5px;padding:1px 6px;font-size:10px;cursor:pointer;">🔄 同步</button>
+          </div>
         </div>
         <button id="btn-close-hof" type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
       </div>
@@ -2001,16 +2004,20 @@
         return new Uint8Array([0x82, ...mqttEncodeVarLen(body.length), ...body]);
       }
 
-      function mqttBuildPublish(topic, jsonStr, retain) {
+      function mqttBuildPublish(topic, jsonStr, retain, packetId) {
         const t = mqttEncodeStr(topic);
         const p = strToUtf8Bytes(jsonStr);
-        const len = t.length + p.length;
-        const headerByte = retain ? 0x31 : 0x30;
+        const hasPid = typeof packetId === 'number' && packetId > 0;
+        const pidBytes = hasPid ? [(packetId >> 8) & 0xff, packetId & 0xff] : [];
+        const len = t.length + pidBytes.length + p.length;
+        const headerByte = 0x30 | (hasPid ? 0x02 : 0x00) | (retain ? 0x01 : 0x00);
         const header = [headerByte, ...mqttEncodeVarLen(len)];
         const out = new Uint8Array(header.length + len);
-        out.set(header, 0);
-        out.set(t, header.length);
-        out.set(p, header.length + t.length);
+        let pos = 0;
+        out.set(header, pos); pos += header.length;
+        out.set(t, pos); pos += t.length;
+        if (hasPid) { out.set(pidBytes, pos); pos += 2; }
+        out.set(p, pos);
         return out;
       }
 
@@ -4103,6 +4110,7 @@
 
       const HOF_MQTT_TOPIC = 'minibridge_kc_tw/hof/v1/global';
       let hofSyncInFlight = false;
+      let hofPendingPush = false;
 
       function setHOFSyncStatus(text, color) {
         const el = document.getElementById('hof-sync-status');
@@ -4140,7 +4148,6 @@
               seen[sig] = true;
               pool.push(item);
             } else {
-              // Keep whichever has tricks attached
               const idx = pool.findIndex(x => entrySignature(x) === sig);
               if (idx >= 0 && (!pool[idx].tricks || pool[idx].tricks.length === 0) && item.tricks && item.tricks.length > 0) {
                 pool[idx] = item;
@@ -4162,8 +4169,19 @@
         return `${d.weekKey}|${bestSig}|${weekSig}`;
       }
 
+      function concatUint8(a, b) {
+        if (!a || a.length === 0) return b;
+        const out = new Uint8Array(a.length + b.length);
+        out.set(a, 0);
+        out.set(b, a.length);
+        return out;
+      }
+
       function syncHOFWithCloud(pushAfterMerge) {
-        if (hofSyncInFlight) return;
+        if (hofSyncInFlight) {
+          if (pushAfterMerge) hofPendingPush = true;
+          return;
+        }
         hofSyncInFlight = true;
         setHOFSyncStatus('☁️ 正在同步跨裝置雲端群英榜...', '#38bdf8');
 
@@ -4184,6 +4202,10 @@
           } else {
             setHOFSyncStatus('📱 目前顯示本機紀錄（雲端暫時無法連線）', '#94a3b8');
           }
+          if (hofPendingPush) {
+            hofPendingPush = false;
+            setTimeout(() => syncHOFWithCloud(true), 100);
+          }
         }
 
         function tryNextBroker() {
@@ -4195,7 +4217,10 @@
           const url = brokers[bIdx++];
           let ws = null;
           let subAcked = false;
+          let waitingPubAck = false;
           let settleTimer = null;
+          let pubAckTimer = null;
+          let rxBuf = new Uint8Array(0);
 
           try {
             ws = new WebSocket(url, 'mqtt');
@@ -4210,31 +4235,46 @@
               try { ws.close(); } catch (e) {}
               tryNextBroker();
             }
-          }, 5000);
+          }, 6000);
+
+          function closeGracefully(ok) {
+            clearTimeout(connTimer);
+            if (settleTimer) clearTimeout(settleTimer);
+            if (pubAckTimer) clearTimeout(pubAckTimer);
+            try {
+              if (ws.readyState === 1) ws.send(new Uint8Array([0xe0, 0x00]));
+            } catch (e) {}
+            try { ws.onclose = null; ws.close(); } catch (e) {}
+            done(ok);
+          }
 
           function finalizeSync() {
             clearTimeout(connTimer);
-            if (settleTimer) clearTimeout(settleTimer);
+            if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
             const localNow = loadHOFData();
             const merged = receivedRemote ? mergeHOFData(localNow, receivedRemote) : localNow;
             saveHOFData(merged);
+
+            if (!document.getElementById('hof-modal').classList.contains('hidden')) {
+              renderHOFModal();
+            }
 
             const needPublish = pushAfterMerge ||
               (!receivedRemote && (merged.allTimeBest || merged.weeklyTop.length > 0)) ||
               (receivedRemote && hofDataSignature(merged) !== hofDataSignature(receivedRemote));
 
             if (needPublish && ws.readyState === 1) {
+              waitingPubAck = true;
               try {
-                ws.send(mqttBuildPublish(HOF_MQTT_TOPIC, JSON.stringify(merged), true));
-              } catch (e) {}
+                ws.send(mqttBuildPublish(HOF_MQTT_TOPIC, JSON.stringify(merged), true, 2));
+              } catch (e) {
+                closeGracefully(false);
+                return;
+              }
+              pubAckTimer = setTimeout(() => closeGracefully(true), 3000);
+            } else {
+              closeGracefully(true);
             }
-            if (!document.getElementById('hof-modal').classList.contains('hidden')) {
-              renderHOFModal();
-            }
-            setTimeout(() => {
-              try { ws.close(); } catch (e) {}
-              done(true);
-            }, needPublish ? 350 : 50);
           }
 
           ws.onopen = () => {
@@ -4242,27 +4282,34 @@
           };
 
           ws.onmessage = (evt) => {
-            const bytes = new Uint8Array(evt.data);
+            rxBuf = concatUint8(rxBuf, new Uint8Array(evt.data));
             let off = 0;
-            while (off < bytes.length) {
-              const header = bytes[off++];
+            while (off < rxBuf.length) {
+              const startOff = off;
+              const header = rxBuf[off++];
               let mult = 1, remLen = 0, b;
+              let lenIncomplete = false;
               do {
-                b = bytes[off++];
+                if (off >= rxBuf.length) { lenIncomplete = true; break; }
+                b = rxBuf[off++];
                 remLen += (b & 127) * mult;
                 mult *= 128;
-              } while ((b & 128) !== 0 && off < bytes.length);
+              } while ((b & 128) !== 0);
+
+              if (lenIncomplete || (off + remLen) > rxBuf.length) {
+                off = startOff;
+                break;
+              }
 
               const pktEnd = off + remLen;
-              if (pktEnd > bytes.length) break;
               const type = header & 0xf0;
 
               if (type === 0x20) {
-                if (bytes[off + 1] === 0) {
+                if (rxBuf[off + 1] === 0) {
                   ws.send(mqttBuildSubscribe(HOF_MQTT_TOPIC));
                 } else {
                   clearTimeout(connTimer);
-                  try { ws.close(); } catch (e) {}
+                  try { ws.onclose = null; ws.close(); } catch (e) {}
                   tryNextBroker();
                   return;
                 }
@@ -4270,19 +4317,28 @@
                 if (!subAcked) {
                   subAcked = true;
                   clearTimeout(connTimer);
-                  // Wait briefly for retained PUBLISH from broker
-                  settleTimer = setTimeout(finalizeSync, 900);
+                  if (receivedRemote) {
+                    finalizeSync();
+                    return;
+                  }
+                  settleTimer = setTimeout(finalizeSync, 1500);
+                }
+              } else if (type === 0x40) {
+                // PUBACK received -> broker persisted the retained message!
+                if (waitingPubAck) {
+                  closeGracefully(true);
+                  return;
                 }
               } else if (type === 0x30) {
-                const tLen = (bytes[off] << 8) | bytes[off + 1];
+                const tLen = (rxBuf[off] << 8) | rxBuf[off + 1];
                 let pStart = off + 2 + tLen;
                 if ((header & 0x06) > 0) pStart += 2;
-                const payloadBytes = bytes.subarray(pStart, pktEnd);
+                const payloadBytes = rxBuf.subarray(pStart, pktEnd);
                 try {
                   const parsed = JSON.parse(utf8BytesToStr(payloadBytes));
                   if (parsed && typeof parsed === 'object') {
                     receivedRemote = parsed;
-                    if (subAcked) {
+                    if (subAcked && !waitingPubAck) {
                       finalizeSync();
                       return;
                     }
@@ -4291,12 +4347,22 @@
               }
               off = pktEnd;
             }
+            if (off > 0) {
+              rxBuf = rxBuf.subarray(off);
+            }
           };
 
           ws.onerror = () => {
-            if (!subAcked) {
+            if (!subAcked && !waitingPubAck) {
               clearTimeout(connTimer);
-              try { ws.close(); } catch (e) {}
+              try { ws.onclose = null; ws.close(); } catch (e) {}
+              tryNextBroker();
+            }
+          };
+
+          ws.onclose = () => {
+            if (!subAcked && !waitingPubAck && !finished) {
+              clearTimeout(connTimer);
               tryNextBroker();
             }
           };
@@ -4484,6 +4550,9 @@
       document.getElementById('btn-hof').addEventListener('click', () => {
         renderHOFModal();
         hofModal.classList.remove('hidden');
+        syncHOFWithCloud(false);
+      });
+      document.getElementById('btn-hof-sync').addEventListener('click', () => {
         syncHOFWithCloud(false);
       });
       document.getElementById('btn-close-hof').addEventListener('click', () => {
