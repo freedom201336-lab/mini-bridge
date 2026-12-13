@@ -1226,9 +1226,66 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .trick-slot { position: relative; }
     .replay-win-slot {
       box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.6) !important;
       border-radius: 8px;
+    }
+    .replay-lead-slot {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.55) !important;
+      border-radius: 8px;
+    }
+    .replay-win-lead-slot {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 0 4px #38bdf8, 0 0 14px rgba(251, 191, 36, 0.65) !important;
+      border-radius: 8px;
+    }
+    .replay-slot-badges {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      z-index: 8;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .replay-tag {
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.3;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+    .replay-tag-lead {
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid #7dd3fc;
+    }
+    .replay-tag-win {
+      background: #f59e0b;
+      color: #020617;
+      border: 1px solid #fde68a;
+    }
+    @keyframes turnAlertPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.75), 0 0 14px rgba(251, 191, 36, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.9), 0 0 20px rgba(52, 211, 153, 0.55);
+      }
+    }
+    .status-banner.turn-alert-banner {
+      background: linear-gradient(90deg, rgba(120, 53, 15, 0.85), rgba(6, 78, 59, 0.9)) !important;
+      border: 1.5px solid #fbbf24 !important;
+      color: #fef08a !important;
+      font-weight: 800 !important;
+      animation: turnAlertPulse 1.6s ease-in-out infinite;
+    }
+    .seat-turn-active {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.6) !important;
+      border-color: #fbbf24 !important;
     }
 
 
@@ -1401,6 +1458,10 @@
       <button id="btn-hof" type="button" class="btn-header" title="歷史單局最高分群英榜">
         🏆 群英榜
       </button>
+      <div id="net-latency-pill" class="score-pill" style="padding:4px 9px;gap:5px;cursor:pointer;" title="點擊立即測試網路連線延遲">
+        <span id="net-latency-dot" style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#94a3b8;"></span>
+        <span id="net-latency-text" style="font-size:11px;font-weight:700;color:#cbd5e1;">測速中</span>
+      </div>
       <button id="btn-multiplayer" type="button" class="btn-header" title="多人連線房間">
         🌐 多人
       </button>
@@ -1488,7 +1549,8 @@
             <span id="replay-label" style="font-size:12px;font-weight:700;color:#fcd34d;min-width:95px;text-align:center;">第 1 / 13 墩</span>
             <button id="btn-replay-next" type="button" class="btn-replay">下一墩 ▶</button>
             <button id="btn-replay-exit" type="button" class="btn-replay-exit">返回結算</button>
-            <div style="width:100%;text-align:center;font-size:11px;color:#94a3b8;" id="replay-meta">可用滑鼠滾輪或按鈕切換各墩</div>
+            <div style="width:100%;text-align:center;font-size:11px;color:#cbd5e1;" id="replay-meta">可用滑鼠滾輪或按鈕切換各墩</div>
+            <div style="width:100%;text-align:center;font-size:11px;color:#94a3b8;" id="replay-legend">🟦 <span style="color:#7dd3fc;font-weight:700;">藍框【首家】</span>：該墩首引出牌　｜　🟨 <span style="color:#fcd34d;font-weight:700;">金框【贏家】</span>：該墩最大贏牌</div>
           </div>
           <div id="eval-toast" class="eval-toast hidden"></div>
 
@@ -1535,7 +1597,7 @@
           <span id="role-S" class="role-tag hidden"></span>
           <span style="color:#6ee7b7;">大牌點: <strong id="hcp-S" style="color:#fff;">?</strong></span>
           <span class="sm-inline" style="color:#047857;">|</span>
-          <span class="sm-inline" style="color:#6ee7b7;">南北總點: <strong id="hcp-ns-total" style="color:#fcd34d;">?</strong></span>
+          <span class="sm-inline" style="color:#6ee7b7;"><span id="hcp-our-total-label">南北總點</span>: <strong id="hcp-ns-total" style="color:#fcd34d;">?</strong></span>
         </div>
       </section>
 
@@ -1857,6 +1919,10 @@
         setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 75);
       }
       function playErrorSound() { playTone(220, 0.14, 'sawtooth', 0.05); }
+      function playTurnAlertSound() {
+        playTone(587.33, 0.08, 'sine', 0.07);
+        setTimeout(() => playTone(880, 0.12, 'triangle', 0.07), 85);
+      }
       function playTrickWinSound(isUserSide) {
         if (isUserSide) {
           playTone(523.25, 0.1, 'sine', 0.08);
@@ -2306,12 +2372,20 @@
                 if (!connected) {
                   connected = true;
                   clearTimeout(connTimer);
+                  state.mp.lastPingSentAt = performance.now();
+                  try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
                   state.mp.pingTimer = setInterval(() => {
                     if (ws.readyState === 1) {
+                      state.mp.lastPingSentAt = performance.now();
                       try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
                     }
-                  }, 25000);
+                  }, 5000);
                   onReady();
+                }
+              } else if (type === 0xd0) {
+                // PINGRESP -> update live multiplayer latency
+                if (state.mp.lastPingSentAt) {
+                  updateLatencyDisplay(performance.now() - state.mp.lastPingSentAt, '多人連線伺服器');
                 }
               } else if (type === 0x30) {
                 // PUBLISH
@@ -3323,7 +3397,7 @@
         hideEvalToast();
         SEATS.forEach(seat => {
           const slot = document.getElementById(`trick-${seat}`);
-          if (slot) slot.classList.remove('replay-win-slot');
+          if (slot) slot.classList.remove('replay-win-slot', 'replay-lead-slot', 'replay-win-lead-slot');
         });
         if (state.hofReplayContext) {
           const ctx = state.hofReplayContext;
@@ -3370,16 +3444,19 @@
           : `出牌復盤：第 ${t.trickNumber} 墩（合約 ${state.contract.label}${declarerTxt}）`;
         document.getElementById('trick-num').textContent = t.trickNumber;
 
-        // Render handsBefore on all 4 seats face-up
+        // Render handsBefore on all 4 seats face-up (rotated so player is at bottom)
+        const topSeat = domSlotToSeat('N');
+        const botSeat = domSlotToSeat('S');
         const hN = document.getElementById('hand-N');
-        hN.innerHTML = t.handsBefore.N.map(c => createCardHTML(c, { overlap: true })).join('');
+        hN.innerHTML = t.handsBefore[topSeat].map(c => createCardHTML(c, { overlap: true })).join('');
         const hS = document.getElementById('hand-S');
-        hS.innerHTML = t.handsBefore.S.map(c => createCardHTML(c, { overlap: true })).join('');
+        hS.innerHTML = t.handsBefore[botSeat].map(c => createCardHTML(c, { overlap: true })).join('');
 
-        ['W', 'E'].forEach(seat => {
-          document.getElementById(`hand-${seat}`).innerHTML =
+        ['W', 'E'].forEach(domSlot => {
+          const seat = domSlotToSeat(domSlot);
+          document.getElementById(`hand-${domSlot}`).innerHTML =
             t.handsBefore[seat].map(c => createSideCardHTML(c, false)).join('');
-          const mob = document.getElementById(`hand-${seat}-mob`);
+          const mob = document.getElementById(`hand-${domSlot}-mob`);
           if (mob) {
             mob.innerHTML = t.handsBefore[seat].map(c => {
               const html = createCardHTML(c, { mini: true, overlap: false });
@@ -3388,15 +3465,26 @@
           }
         });
 
-        // Render trick cards in center with winner highlight
-        SEATS.forEach(seat => {
-          const slot = document.getElementById(`trick-${seat}`);
+        // Render trick cards in center with both lead (首家) and winner (贏家) highlights
+        SEATS.forEach(domSlot => {
+          const seat = domSlotToSeat(domSlot);
+          const slot = document.getElementById(`trick-${domSlot}`);
           const played = t.plays.find(p => p.seat === seat);
-          slot.classList.toggle('replay-win-slot', t.winner === seat);
+          const isLead = t.leadSeat === seat;
+          const isWin = t.winner === seat;
+          slot.classList.remove('replay-win-slot', 'replay-lead-slot', 'replay-win-lead-slot');
+          if (isLead && isWin) slot.classList.add('replay-win-lead-slot');
+          else if (isWin) slot.classList.add('replay-win-slot');
+          else if (isLead) slot.classList.add('replay-lead-slot');
+
+          let badgesHtml = '';
+          if (isLead || isWin) {
+            badgesHtml = `<div class="replay-slot-badges">${isLead ? '<span class="replay-tag replay-tag-lead">首家</span>' : ''}${isWin ? '<span class="replay-tag replay-tag-win">贏家</span>' : ''}</div>`;
+          }
           if (played) {
-            slot.innerHTML = createCardHTML(played.card);
+            slot.innerHTML = badgesHtml + createCardHTML(played.card);
           } else {
-            slot.textContent = SEAT_NAMES[seat].replace('家', '');
+            slot.innerHTML = badgesHtml + SEAT_NAMES[seat].replace('家', '');
           }
         });
 
@@ -3736,24 +3824,52 @@
         barsContainer.innerHTML = barsHtml;
       }
 
+      function getBottomSeat() {
+        return state.mp.active ? (state.mp.mySeat || 'S') : 'S';
+      }
+      function seatToDomSlot(seat) {
+        const b = SEATS.indexOf(getBottomSeat());
+        const s = SEATS.indexOf(seat);
+        if (b < 0 || s < 0) return seat;
+        return ['S', 'W', 'N', 'E'][(s - b + 4) % 4];
+      }
+      function domSlotToSeat(slot) {
+        const b = SEATS.indexOf(getBottomSeat());
+        const rel = ['S', 'W', 'N', 'E'].indexOf(slot);
+        if (b < 0 || rel < 0) return slot;
+        return SEATS[(b + rel) % 4];
+      }
+
       function renderAll() {
         document.getElementById('deal-num').textContent = state.dealNumber;
         document.getElementById('score-ns').textContent = state.scoreNS;
         document.getElementById('score-ew').textContent = state.scoreEW;
 
-        SEATS.forEach(s => {
-          const nameEl = document.getElementById(`seat-name-${s}`);
-          if (nameEl) nameEl.textContent = getSeatDisplayName(s);
-          const mobNameEl = document.getElementById(`seat-name-${s}-mob`);
-          if (mobNameEl) mobNameEl.textContent = getSeatDisplayName(s);
-          document.getElementById(`hcp-${s}`).textContent = state.hcpVerified ? state.hcp[s] : '?';
-          const badge = document.getElementById(`badge-${s}`);
+        const bottomSeat = getBottomSeat();
+        const mySide = sideOf(bottomSeat);
+
+        SEATS.forEach(domSlot => {
+          const s = domSlotToSeat(domSlot);
+          const nameColor = domSlot === 'S' ? '#fcd34d' : (domSlot === 'N' ? '#a7f3d0' : '#fecdd3');
+          const nameEl = document.getElementById(`seat-name-${domSlot}`);
+          if (nameEl) {
+            nameEl.textContent = getSeatDisplayName(s);
+            nameEl.style.color = nameColor;
+          }
+          const mobNameEl = document.getElementById(`seat-name-${domSlot}-mob`);
+          if (mobNameEl) {
+            mobNameEl.textContent = getSeatDisplayName(s);
+            mobNameEl.style.color = nameColor;
+          }
+          document.getElementById(`hcp-${domSlot}`).textContent = state.hcpVerified ? state.hcp[s] : '?';
+          const badge = document.getElementById(`badge-${domSlot}`);
           if (badge) {
             badge.classList.toggle('active-turn-ring', state.phase === 'PLAYING' && state.turnSeat === s);
           }
 
-          const roleEl = document.getElementById(`role-${s}`);
+          const roleEl = document.getElementById(`role-${domSlot}`);
           if (roleEl) {
+            roleEl.classList.toggle('role-tag-ew', sideOf(s) !== mySide);
             if (state.hcpVerified && state.declarer === s) {
               roleEl.textContent = '莊家';
               roleEl.classList.remove('hidden');
@@ -3766,14 +3882,16 @@
           }
         });
 
-        ['W', 'E'].forEach(s => {
-          const mobBadge = document.getElementById(`badge-${s}-mob`);
+        ['W', 'E'].forEach(domSlot => {
+          const s = domSlotToSeat(domSlot);
+          const mobBadge = document.getElementById(`badge-${domSlot}-mob`);
           if (mobBadge) {
             mobBadge.classList.toggle('active-turn-ring', state.phase === 'PLAYING' && state.turnSeat === s);
           }
-          document.getElementById(`hcp-${s}-mob`).textContent = state.hcpVerified ? state.hcp[s] : '?';
-          document.getElementById(`count-${s}-mob`).textContent = state.hands[s].length;
-          const mobRole = document.getElementById(`role-${s}-mob`);
+          document.getElementById(`hcp-${domSlot}-mob`).textContent = state.hcpVerified ? state.hcp[s] : '?';
+          document.getElementById(`count-${domSlot}-mob`).textContent = state.hands[s].length;
+          const mobRole = document.getElementById(`role-${domSlot}-mob`);
+          mobRole.classList.toggle('role-tag-ew', sideOf(s) !== mySide);
           if (state.hcpVerified && state.declarer === s) {
             mobRole.textContent = '莊家';
             mobRole.classList.remove('hidden');
@@ -3785,9 +3903,12 @@
           }
         });
 
-        document.getElementById('hcp-ns-total').textContent = state.hcpVerified ? (state.hcp.N + state.hcp.S) : '?';
-        document.getElementById('count-W').textContent = state.hands.W.length;
-        document.getElementById('count-E').textContent = state.hands.E.length;
+        const totalLabelEl = document.getElementById('hcp-our-total-label');
+        if (totalLabelEl) totalLabelEl.textContent = mySide === 'NS' ? '南北總點' : '東西總點';
+        const ourTotalHcp = mySide === 'NS' ? (state.hcp.N + state.hcp.S) : (state.hcp.E + state.hcp.W);
+        document.getElementById('hcp-ns-total').textContent = state.hcpVerified ? ourTotalHcp : '?';
+        document.getElementById('count-W').textContent = state.hands[domSlotToSeat('W')].length;
+        document.getElementById('count-E').textContent = state.hands[domSlotToSeat('E')].length;
 
         const trumpInd = document.getElementById('trump-indicator');
         if (state.contract) {
@@ -3801,15 +3922,34 @@
         document.getElementById('trick-num').textContent = state.trickNumber;
 
         const statusEl = document.getElementById('status-banner');
+        let isMyControlNow = false;
+        let turnAlertKey = '';
+
         if (state.phase === 'HCP_INPUT') {
-          statusEl.textContent = '請計算南家手牌的大牌點數 (A=4, K=3, Q=2, J=1)';
+          const mySeat = state.mp.active ? state.mp.mySeat : 'S';
+          const myDone = state.mp.active && state.mp.seats[mySeat] && state.mp.seats[mySeat].hcpDone;
+          if (!myDone && !state.hcpVerified) {
+            isMyControlNow = true;
+            turnAlertKey = `HCP:${state.dealNumber}`;
+            statusEl.textContent = `🔔 請計算${SEAT_NAMES[mySeat]}手牌的大牌點數 (A=4, K=3, Q=2, J=1)`;
+          } else {
+            statusEl.textContent = '等待其他玩家完成大牌點計算...';
+          }
         } else if (state.phase === 'HCP_RESULT') {
           statusEl.textContent = '點數計算正確！請確認雙方點數與莊家';
         } else if (state.phase === 'CONTRACT') {
-          statusEl.textContent = '請選擇王牌花色與目標合約';
+          if (!state.mp.active || state.mp.mySeat === state.declarer) {
+            isMyControlNow = true;
+            turnAlertKey = `CONTRACT:${state.dealNumber}:${state.declarer}`;
+            statusEl.textContent = `🔔 取得莊家控制權！請選擇王牌花色與目標合約`;
+          } else {
+            statusEl.textContent = `等待莊家（${SEAT_NAMES[state.declarer]}）選擇王牌與合約...`;
+          }
         } else if (state.phase === 'PLAYING') {
           if (state.turnSeat && isUserControlledSeat(state.turnSeat)) {
-            statusEl.textContent = `輪到你控制 ${SEAT_NAMES[state.turnSeat]} 出牌！請點擊發亮的合法手牌`;
+            isMyControlNow = true;
+            turnAlertKey = `PLAY:${state.dealNumber}:${state.trickNumber}:${state.currentTrick.length}:${state.turnSeat}`;
+            statusEl.textContent = `🔔 輪到你控制【${SEAT_NAMES[state.turnSeat]}】出牌！請點擊發亮的合法手牌`;
           } else if (state.turnSeat) {
             statusEl.textContent = `等待 ${getSeatDisplayName(state.turnSeat)} 思考出牌...`;
           } else {
@@ -3819,14 +3959,33 @@
           statusEl.textContent = '本副牌結束';
         }
 
+        statusEl.classList.toggle('turn-alert-banner', isMyControlNow);
+        if (turnAlertKey && turnAlertKey !== state.lastTurnAlertKey) {
+          state.lastTurnAlertKey = turnAlertKey;
+          playTurnAlertSound();
+        } else if (!turnAlertKey && state.phase !== 'REPLAY') {
+          state.lastTurnAlertKey = '';
+        }
+
+        SEATS.forEach(domSlot => {
+          const s = domSlotToSeat(domSlot);
+          const activeTurn = state.phase === 'PLAYING' && state.turnSeat === s;
+          const b = document.getElementById(`badge-${domSlot}`);
+          if (b) b.classList.toggle('seat-turn-active', activeTurn);
+          const bm = document.getElementById(`badge-${domSlot}-mob`);
+          if (bm) bm.classList.toggle('seat-turn-active', activeTurn);
+        });
+
         renderSouthHand();
         renderNorthHand();
         renderSideHand('W');
         renderSideHand('E');
         renderRightSidebar();
 
-        SEATS.forEach(s => {
-          const slot = document.getElementById(`trick-${s}`);
+        SEATS.forEach(domSlot => {
+          const s = domSlotToSeat(domSlot);
+          const slot = document.getElementById(`trick-${domSlot}`);
+          slot.classList.remove('replay-win-slot', 'replay-lead-slot', 'replay-win-lead-slot');
           const played = state.currentTrick.find(t => t.seat === s);
           if (played) {
             slot.innerHTML = createCardHTML(played.card);
@@ -3849,12 +4008,13 @@
       }
 
       function renderSouthHand() {
+        const seat = domSlotToSeat('S');
         const container = document.getElementById('hand-S');
-        const visible = isHandVisibleToMe('S');
-        const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === 'S' && isUserControlledSeat('S');
-        const legalIds = isMyTurn ? new Set(getLegalCards('S').map(c => c.id)) : new Set();
+        const visible = isHandVisibleToMe(seat);
+        const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === seat && isUserControlledSeat(seat);
+        const legalIds = isMyTurn ? new Set(getLegalCards(seat).map(c => c.id)) : new Set();
 
-        container.innerHTML = state.hands.S.map(c => {
+        container.innerHTML = state.hands[seat].map(c => {
           if (!visible) return createCardHTML(c, { faceDown: true, mini: true, overlap: true });
           const playable = isMyTurn && legalIds.has(c.id);
           const disabled = isMyTurn && !legalIds.has(c.id);
@@ -3863,36 +4023,38 @@
 
         if (isMyTurn) {
           container.querySelectorAll('.playable').forEach(el => {
-            el.addEventListener('click', () => playCard('S', el.dataset.cardId, true));
+            el.addEventListener('click', () => playCard(seat, el.dataset.cardId, true));
           });
         }
       }
 
       function renderNorthHand() {
+        const seat = domSlotToSeat('N');
         const container = document.getElementById('hand-N');
-        const isNorthVisible = isHandVisibleToMe('N');
-        const isNorthTurn = state.phase === 'PLAYING' && state.turnSeat === 'N' && isUserControlledSeat('N');
-        const legalIds = isNorthTurn ? new Set(getLegalCards('N').map(c => c.id)) : new Set();
+        const isTopVisible = isHandVisibleToMe(seat);
+        const isTopTurn = state.phase === 'PLAYING' && state.turnSeat === seat && isUserControlledSeat(seat);
+        const legalIds = isTopTurn ? new Set(getLegalCards(seat).map(c => c.id)) : new Set();
 
-        container.innerHTML = state.hands.N.map(c => {
-          if (!isNorthVisible) {
+        container.innerHTML = state.hands[seat].map(c => {
+          if (!isTopVisible) {
             return createCardHTML(c, { faceDown: true, mini: true, overlap: true });
           }
-          const playable = isNorthTurn && legalIds.has(c.id);
-          const disabled = isNorthTurn && !legalIds.has(c.id);
+          const playable = isTopTurn && legalIds.has(c.id);
+          const disabled = isTopTurn && !legalIds.has(c.id);
           return createCardHTML(c, { playable, disabled, mini: false, overlap: true });
         }).join('');
 
-        if (isNorthTurn) {
+        if (isTopTurn) {
           container.querySelectorAll('.playable').forEach(el => {
-            el.addEventListener('click', () => playCard('N', el.dataset.cardId, true));
+            el.addEventListener('click', () => playCard(seat, el.dataset.cardId, true));
           });
         }
       }
 
-      function renderSideHand(seat) {
-        const container = document.getElementById(`hand-${seat}`);
-        const mobContainer = document.getElementById(`hand-${seat}-mob`);
+      function renderSideHand(domSlot) {
+        const seat = domSlotToSeat(domSlot);
+        const container = document.getElementById(`hand-${domSlot}`);
+        const mobContainer = document.getElementById(`hand-${domSlot}-mob`);
         const isVisible = isHandVisibleToMe(seat);
         const isMyTurn = state.phase === 'PLAYING' && state.turnSeat === seat && isUserControlledSeat(seat);
         const legalIds = isMyTurn ? new Set(getLegalCards(seat).map(c => c.id)) : new Set();
@@ -4551,6 +4713,8 @@
         renderHOFModal();
         hofModal.classList.remove('hidden');
         syncHOFWithCloud(false);
+        measureNetworkLatency();
+        setInterval(measureNetworkLatency, 15000);
       });
       document.getElementById('btn-hof-sync').addEventListener('click', () => {
         syncHOFWithCloud(false);
@@ -4576,6 +4740,76 @@
         mpModal.classList.remove('hidden');
         if (state.mp.active) renderMPLobby();
       });
+
+      function updateLatencyDisplay(ms, sourceLabel) {
+        const dot = document.getElementById('net-latency-dot');
+        const txt = document.getElementById('net-latency-text');
+        const pill = document.getElementById('net-latency-pill');
+        if (!dot || !txt || !pill) return;
+        if (ms === null || !isFinite(ms)) {
+          dot.style.background = '#f87171';
+          txt.style.color = '#fda4af';
+          txt.textContent = '離線';
+          pill.title = '無法連線至網路（點擊重測）';
+          return;
+        }
+        const rtt = Math.max(1, Math.round(ms));
+        if (rtt < 120) {
+          dot.style.background = '#34d399';
+          txt.style.color = '#6ee7b7';
+        } else if (rtt <= 300) {
+          dot.style.background = '#fbbf24';
+          txt.style.color = '#fcd34d';
+        } else {
+          dot.style.background = '#f87171';
+          txt.style.color = '#fda4af';
+        }
+        txt.textContent = `${rtt} ms`;
+        pill.title = `${sourceLabel || '網路'}延遲：${rtt} ms（點擊立即重測）`;
+      }
+
+      function measureNetworkLatency() {
+        if (state.mp.active && state.mp.ws && state.mp.ws.readyState === 1) {
+          state.mp.lastPingSentAt = performance.now();
+          try { state.mp.ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
+          return;
+        }
+        if (typeof fetch === 'function' && (location.protocol === 'http:' || location.protocol === 'https:')) {
+          const base = location.href.split('#')[0];
+          const sep = base.indexOf('?') >= 0 ? '&' : '?';
+          const t0 = performance.now();
+          fetch(`${base}${sep}_ping=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
+            .then(() => updateLatencyDisplay(performance.now() - t0, '網路連線'))
+            .catch(() => updateLatencyDisplay(null));
+        } else {
+          // Local file fallback: measure WebSocket handshake to primary broker
+          const t0 = performance.now();
+          try {
+            const ws = new WebSocket('wss://broker.emqx.io:8084/mqtt', 'mqtt');
+            const timer = setTimeout(() => { try { ws.close(); } catch (e) {} updateLatencyDisplay(null); }, 4000);
+            ws.onopen = () => {
+              clearTimeout(timer);
+              updateLatencyDisplay(performance.now() - t0, '雲端伺服器');
+              try { ws.close(); } catch (e) {}
+            };
+            ws.onerror = () => {
+              clearTimeout(timer);
+              updateLatencyDisplay(null);
+            };
+          } catch (e) {
+            updateLatencyDisplay(null);
+          }
+        }
+      }
+
+      const latencyPill = document.getElementById('net-latency-pill');
+      if (latencyPill) {
+        latencyPill.addEventListener('click', () => {
+          const txt = document.getElementById('net-latency-text');
+          if (txt) txt.textContent = '測速中';
+          measureNetworkLatency();
+        });
+      }
 
       window.addEventListener('load', () => {
         const savedName = getSavedPlayerName();
