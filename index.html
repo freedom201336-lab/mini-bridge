@@ -1678,7 +1678,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #334155;">
         <div>
           <h2 style="margin:0;font-size:18px;font-weight:900;color:#fcd34d;">🏆 迷你橋牌群英榜</h2>
-          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">歡迎來到迷你橋牌！挑戰單局最高分紀錄</div>
+          <div id="hof-sync-status" style="font-size:11px;color:#38bdf8;margin-top:2px;">☁️ 正在同步跨裝置雲端群英榜...</div>
         </div>
         <button id="btn-close-hof" type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
       </div>
@@ -2001,11 +2001,12 @@
         return new Uint8Array([0x82, ...mqttEncodeVarLen(body.length), ...body]);
       }
 
-      function mqttBuildPublish(topic, jsonStr) {
+      function mqttBuildPublish(topic, jsonStr, retain) {
         const t = mqttEncodeStr(topic);
         const p = strToUtf8Bytes(jsonStr);
         const len = t.length + p.length;
-        const header = [0x30, ...mqttEncodeVarLen(len)];
+        const headerByte = retain ? 0x31 : 0x30;
+        const header = [headerByte, ...mqttEncodeVarLen(len)];
         const out = new Uint8Array(header.length + len);
         out.set(header, 0);
         out.set(t, header.length);
@@ -4100,6 +4101,210 @@
         } catch (e) {}
       }
 
+      const HOF_MQTT_TOPIC = 'minibridge_kc_tw/hof/v1/global';
+      let hofSyncInFlight = false;
+
+      function setHOFSyncStatus(text, color) {
+        const el = document.getElementById('hof-sync-status');
+        if (!el) return;
+        el.textContent = text;
+        if (color) el.style.color = color;
+      }
+
+      function entrySignature(e) {
+        return `${e.name || ''}|${e.score || 0}|${e.contract || ''}|${e.date || ''}`;
+      }
+
+      function mergeHOFData(localData, remoteData) {
+        const { weekKey } = getWeekInfo(new Date());
+        const merged = {
+          weekKey,
+          allTimeBest: null,
+          weeklyTop: []
+        };
+
+        const candBest = [localData && localData.allTimeBest, remoteData && remoteData.allTimeBest].filter(Boolean);
+        if (candBest.length > 0) {
+          candBest.sort((a, b) => (b.score - a.score) || ((a.ts || 0) - (b.ts || 0)));
+          merged.allTimeBest = candBest[0];
+        }
+
+        const seen = {};
+        const pool = [];
+        const addList = (d) => {
+          if (!d || d.weekKey !== weekKey || !Array.isArray(d.weeklyTop)) return;
+          d.weeklyTop.forEach(item => {
+            if (!item || typeof item.score !== 'number') return;
+            const sig = entrySignature(item);
+            if (!seen[sig]) {
+              seen[sig] = true;
+              pool.push(item);
+            } else {
+              // Keep whichever has tricks attached
+              const idx = pool.findIndex(x => entrySignature(x) === sig);
+              if (idx >= 0 && (!pool[idx].tricks || pool[idx].tricks.length === 0) && item.tricks && item.tricks.length > 0) {
+                pool[idx] = item;
+              }
+            }
+          });
+        };
+        addList(localData);
+        addList(remoteData);
+        pool.sort((a, b) => (b.score - a.score) || ((b.ts || 0) - (a.ts || 0)));
+        merged.weeklyTop = pool.slice(0, 5);
+        return merged;
+      }
+
+      function hofDataSignature(d) {
+        if (!d) return '';
+        const bestSig = d.allTimeBest ? entrySignature(d.allTimeBest) : '';
+        const weekSig = (d.weeklyTop || []).map(entrySignature).join(';');
+        return `${d.weekKey}|${bestSig}|${weekSig}`;
+      }
+
+      function syncHOFWithCloud(pushAfterMerge) {
+        if (hofSyncInFlight) return;
+        hofSyncInFlight = true;
+        setHOFSyncStatus('☁️ 正在同步跨裝置雲端群英榜...', '#38bdf8');
+
+        const brokers = [
+          'wss://broker.emqx.io:8084/mqtt',
+          'wss://broker.hivemq.com:8884/mqtt'
+        ];
+        let bIdx = 0;
+        let finished = false;
+        let receivedRemote = null;
+
+        function done(ok) {
+          if (finished) return;
+          finished = true;
+          hofSyncInFlight = false;
+          if (ok) {
+            setHOFSyncStatus('☁️ 跨裝置雲端已同步（所有裝置共用紀錄）', '#6ee7b7');
+          } else {
+            setHOFSyncStatus('📱 目前顯示本機紀錄（雲端暫時無法連線）', '#94a3b8');
+          }
+        }
+
+        function tryNextBroker() {
+          if (finished) return;
+          if (bIdx >= brokers.length) {
+            done(false);
+            return;
+          }
+          const url = brokers[bIdx++];
+          let ws = null;
+          let subAcked = false;
+          let settleTimer = null;
+
+          try {
+            ws = new WebSocket(url, 'mqtt');
+            ws.binaryType = 'arraybuffer';
+          } catch (e) {
+            tryNextBroker();
+            return;
+          }
+
+          const connTimer = setTimeout(() => {
+            if (!subAcked) {
+              try { ws.close(); } catch (e) {}
+              tryNextBroker();
+            }
+          }, 5000);
+
+          function finalizeSync() {
+            clearTimeout(connTimer);
+            if (settleTimer) clearTimeout(settleTimer);
+            const localNow = loadHOFData();
+            const merged = receivedRemote ? mergeHOFData(localNow, receivedRemote) : localNow;
+            saveHOFData(merged);
+
+            const needPublish = pushAfterMerge ||
+              (!receivedRemote && (merged.allTimeBest || merged.weeklyTop.length > 0)) ||
+              (receivedRemote && hofDataSignature(merged) !== hofDataSignature(receivedRemote));
+
+            if (needPublish && ws.readyState === 1) {
+              try {
+                ws.send(mqttBuildPublish(HOF_MQTT_TOPIC, JSON.stringify(merged), true));
+              } catch (e) {}
+            }
+            if (!document.getElementById('hof-modal').classList.contains('hidden')) {
+              renderHOFModal();
+            }
+            setTimeout(() => {
+              try { ws.close(); } catch (e) {}
+              done(true);
+            }, needPublish ? 350 : 50);
+          }
+
+          ws.onopen = () => {
+            ws.send(mqttBuildConnect('mbhof_' + Math.random().toString(36).slice(2, 8) + '_' + Date.now().toString(36)));
+          };
+
+          ws.onmessage = (evt) => {
+            const bytes = new Uint8Array(evt.data);
+            let off = 0;
+            while (off < bytes.length) {
+              const header = bytes[off++];
+              let mult = 1, remLen = 0, b;
+              do {
+                b = bytes[off++];
+                remLen += (b & 127) * mult;
+                mult *= 128;
+              } while ((b & 128) !== 0 && off < bytes.length);
+
+              const pktEnd = off + remLen;
+              if (pktEnd > bytes.length) break;
+              const type = header & 0xf0;
+
+              if (type === 0x20) {
+                if (bytes[off + 1] === 0) {
+                  ws.send(mqttBuildSubscribe(HOF_MQTT_TOPIC));
+                } else {
+                  clearTimeout(connTimer);
+                  try { ws.close(); } catch (e) {}
+                  tryNextBroker();
+                  return;
+                }
+              } else if (type === 0x90) {
+                if (!subAcked) {
+                  subAcked = true;
+                  clearTimeout(connTimer);
+                  // Wait briefly for retained PUBLISH from broker
+                  settleTimer = setTimeout(finalizeSync, 900);
+                }
+              } else if (type === 0x30) {
+                const tLen = (bytes[off] << 8) | bytes[off + 1];
+                let pStart = off + 2 + tLen;
+                if ((header & 0x06) > 0) pStart += 2;
+                const payloadBytes = bytes.subarray(pStart, pktEnd);
+                try {
+                  const parsed = JSON.parse(utf8BytesToStr(payloadBytes));
+                  if (parsed && typeof parsed === 'object') {
+                    receivedRemote = parsed;
+                    if (subAcked) {
+                      finalizeSync();
+                      return;
+                    }
+                  }
+                } catch (e) {}
+              }
+              off = pktEnd;
+            }
+          };
+
+          ws.onerror = () => {
+            if (!subAcked) {
+              clearTimeout(connTimer);
+              try { ws.close(); } catch (e) {}
+              tryNextBroker();
+            }
+          };
+        }
+
+        tryNextBroker();
+      }
+
       function escapeHtml(str) {
         return String(str || '').replace(/[&<>"']/g, ch => ({
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -4148,6 +4353,7 @@
         const isNewWeeklyTop = points > prevWeeklyBest;
 
         saveHOFData(data);
+        syncHOFWithCloud(true);
         return { isNewAllTime, isNewWeeklyTop };
       }
 
@@ -4278,6 +4484,7 @@
       document.getElementById('btn-hof').addEventListener('click', () => {
         renderHOFModal();
         hofModal.classList.remove('hidden');
+        syncHOFWithCloud(false);
       });
       document.getElementById('btn-close-hof').addEventListener('click', () => {
         setSavedPlayerName(hofNicknameInput.value);
@@ -4310,6 +4517,7 @@
         startNewDeal(false);
         renderHOFModal();
         hofModal.classList.remove('hidden');
+        syncHOFWithCloud(false);
       });
     })();
   </script>
