@@ -724,6 +724,82 @@
       color: #fde68a;
     }
 
+
+    /* GM Admin Dashboard Styles */
+    .gm-box {
+      max-width: 500px !important;
+      background: linear-gradient(180deg, #1e1810 0%, #14100b 100%) !important;
+      border: 1.5px solid rgba(217, 169, 89, 0.55) !important;
+      color: #f5e6c8 !important;
+    }
+    .gm-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .gm-tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(217, 169, 89, 0.45);
+      background: rgba(42, 32, 20, 0.9);
+      color: #f5e6c8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gm-tab-btn.active {
+      background: linear-gradient(180deg, #d9b066, #a87b32);
+      color: #1a1207;
+      border-color: #fde68a;
+    }
+    .gm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 440px) {
+      .gm-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .gm-card {
+      background: rgba(34, 26, 17, 0.9);
+      border: 1px solid rgba(217, 169, 89, 0.28);
+      border-radius: 10px;
+      padding: 10px 10px 8px;
+    }
+    .gm-card-label {
+      font-size: 11px;
+      color: #d6c5a3;
+      margin-bottom: 4px;
+    }
+    .gm-card-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: #fcd34d;
+      line-height: 1.1;
+    }
+    .gm-status-box {
+      background: rgba(34, 26, 17, 0.9);
+      border: 1px solid rgba(217, 169, 89, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .gm-room-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(34, 26, 17, 0.9);
+      border: 1px solid rgba(217, 169, 89, 0.28);
+      font-size: 12px;
+    }
+
     @media (max-width: 639px) {
       .card-pips-box { top: 9px; right: 7px; bottom: 6px; left: 12px; }
       .card-pip { font-size: 7px; }
@@ -1692,7 +1768,7 @@
           <img src="data:image/jpeg;base64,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" alt="KC Logo" style="width:44px;height:44px;border-radius:10px;border:1px solid #38bdf8;background:#fff;object-fit:contain;flex-shrink:0;" />
           <div>
             <div style="font-size:12px;font-weight:700;color:#e2e8f0;">迷你橋牌 Mini-Bridge</div>
-            <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:1px;">更新版本：V1151213</div>
+            <div id="version-badge" style="font-size:11px;color:#38bdf8;font-weight:700;margin-top:1px;user-select:none;-webkit-user-select:none;cursor:default;">更新版本：V1151219</div>
           </div>
         </div>
         <button id="btn-close-rules-2" type="button" style="padding:8px 16px;border-radius:8px;background:#059669;border:none;color:#fff;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;">我知道了</button>
@@ -1748,6 +1824,7 @@
         <button id="btn-close-hof" type="button" style="background:none;border:none;color:#94a3b8;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
       </div>
 
+      <div id="hof-announcement-bar" class="hidden" style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(120,53,15,0.38);border:1px solid rgba(251,191,36,0.5);font-size:12px;color:#fef08a;line-height:1.45;"></div>
       <div style="margin-bottom:12px;">
         <label for="hof-nickname" style="font-size:12px;color:#cbd5e1;font-weight:600;">玩家暱稱（登錄群英榜用）</label>
         <input id="hof-nickname" class="mp-input" type="text" maxlength="12" placeholder="輸入你的暱稱（例如：橋牌高手）" />
@@ -1767,6 +1844,81 @@
       <div style="display:flex;gap:8px;margin-top:4px;">
         <button id="btn-hof-start-solo" type="button" class="btn-primary" style="flex:2;">🎮 開始單人遊戲</button>
         <button id="btn-hof-start-mp" type="button" class="btn-secondary" style="flex:1;border-color:#10b981;color:#6ee7b7;">🌐 多人連線</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GM Auth Gate Modal (hidden entry) -->
+  <div id="gm-auth-modal" class="rules-modal hidden" style="z-index:75;">
+    <div class="rules-box gm-box" style="max-width:340px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(217,169,89,0.28);">
+        <h2 style="margin:0;font-size:16px;font-weight:900;color:#fcd34d;" id="gm-auth-title">🔐 管理員驗證</h2>
+        <button id="btn-close-gm-auth" type="button" style="background:none;border:none;color:#d6c5a3;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
+      </div>
+      <div id="gm-auth-desc" style="font-size:12px;color:#d6c5a3;margin-bottom:8px;line-height:1.45;">請輸入管理員密碼以開啟後台：</div>
+      <form id="gm-auth-form">
+        <input id="gm-auth-input" type="password" maxlength="32" placeholder="輸入管理員密碼" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid rgba(217,169,89,0.45);background:#1b150e;color:#fff;font-size:14px;margin-bottom:8px;" />
+        <div id="gm-auth-msg" style="font-size:11px;color:#fda4af;min-height:16px;margin-bottom:6px;"></div>
+        <button id="btn-gm-auth-submit" type="submit" class="gm-tab-btn active" style="width:100%;padding:9px;">驗證並進入</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- GM Admin Dashboard Modal -->
+  <div id="gm-modal" class="rules-modal hidden" style="z-index:70;">
+    <div class="rules-box gm-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(217,169,89,0.28);">
+        <h2 style="margin:0;font-size:18px;font-weight:900;color:#fcd34d;">GM 管理後台</h2>
+        <button id="btn-close-gm" type="button" style="background:none;border:none;color:#d6c5a3;font-size:22px;font-weight:700;cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="gm-tabs">
+        <button type="button" class="gm-tab-btn active" data-gm-tab="overview">總覽</button>
+        <button type="button" class="gm-tab-btn" data-gm-tab="rooms">房間</button>
+        <button type="button" class="gm-tab-btn" data-gm-tab="announce">公告設定</button>
+        <button id="btn-gm-refresh" type="button" class="gm-tab-btn" style="margin-left:auto;">🔄 更新</button>
+      </div>
+
+      <div id="gm-time-label" style="font-size:11px;color:#d6c5a3;margin-bottom:8px;">台北時間 --/-- --:--</div>
+
+      <!-- Tab: Overview -->
+      <div id="gm-panel-overview">
+        <div class="gm-grid">
+          <div class="gm-card"><div class="gm-card-label">總裝置數</div><div class="gm-card-val" id="gm-val-devices">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">累積完局</div><div class="gm-card-val" id="gm-val-rounds">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">遊戲在線</div><div class="gm-card-val" id="gm-val-online">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">房間在線</div><div class="gm-card-val" id="gm-val-rooms">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">近 24h 活躍</div><div class="gm-card-val" id="gm-val-active24">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">近 24h 完局</div><div class="gm-card-val" id="gm-val-round24">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">近 24h 首見</div><div class="gm-card-val" id="gm-val-new24">-</div></div>
+          <div class="gm-card"><div class="gm-card-label">已記錄登入</div><div class="gm-card-val" id="gm-val-logins">-</div></div>
+        </div>
+
+        <div class="gm-status-box">
+          <div style="font-weight:800;color:#fcd34d;margin-bottom:4px;">系統狀態</div>
+          <div id="gm-system-announce" style="color:#f5e6c8;">目前沒有公告</div>
+          <div id="gm-db-status" style="font-size:11px;color:#a3e635;margin-top:4px;">Firebase 即時資料庫連線中...</div>
+        </div>
+
+        <div style="font-size:11px;color:#c2b293;line-height:1.45;">
+          在線以近 75 秒前景回報估算，房間採 20 秒連線紀錄。首見、活躍及完局數由 Firebase 雲端即時統計，每 30 秒自動更新。
+        </div>
+      </div>
+
+      <!-- Tab: Rooms -->
+      <div id="gm-panel-rooms" class="hidden">
+        <div id="gm-rooms-list" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- Tab: Announcement -->
+      <div id="gm-panel-announce" class="hidden">
+        <label for="gm-announce-input" style="display:block;font-size:12px;color:#fde68a;font-weight:700;margin-bottom:6px;">全服公告內容（留空代表清除公告）</label>
+        <textarea id="gm-announce-input" rows="3" maxlength="160" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(217,169,89,0.45);background:#1b150e;color:#fff;padding:8px 10px;font-size:13px;resize:vertical;" placeholder="輸入要顯示給所有玩家的公告（例如：週六晚上 8 點舉辦迷你橋牌友誼賽！）"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="btn-gm-save-announce" type="button" class="gm-tab-btn active" style="flex:1;">發佈公告</button>
+          <button id="btn-gm-clear-announce" type="button" class="gm-tab-btn">清除公告</button>
+        </div>
+        <div id="gm-announce-msg" style="font-size:11px;color:#6ee7b7;margin-top:8px;"></div>
       </div>
     </div>
   </div>
@@ -2220,6 +2372,7 @@
       }
 
       function renderMPLobby() {
+        reportRoomPresence();
         document.getElementById('mp-lobby-code').textContent = state.mp.roomCode;
         document.getElementById('mp-lobby-role').textContent = state.mp.isHost ? '房主 (Host)' : '訪客';
         document.getElementById('btn-mp-start').classList.toggle('hidden', !state.mp.isHost);
@@ -2277,6 +2430,9 @@
       }
 
       function leaveMultiplayer() {
+        if (state.mp.active && state.mp.isHost && state.mp.roomCode) {
+          removeRoomPresence(state.mp.roomCode);
+        }
         if (state.mp.active && !state.mp.isHost) {
           sendMPMessage({ type: 'LEAVE_ROOM', peerId: state.mp.myId });
         }
@@ -3542,6 +3698,7 @@
         if (mySideScored && points > 0) {
           hofResult = recordRoundScoreToHOF(points, c.label);
         }
+        sendPlayerHeartbeat(false, true);
         state.lastRoundHofResult = hofResult;
 
         renderAll();
@@ -4270,9 +4427,69 @@
         } catch (e) {}
       }
 
-      const HOF_MQTT_TOPIC = 'minibridge_kc_tw/hof/v1/global';
+      const FIREBASE_DB_URL = 'https://mini-bridge-kc-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const DEVICE_ID_KEY = 'minibridge_device_id';
       let hofSyncInFlight = false;
       let hofPendingPush = false;
+      let gmRefreshTimer = null;
+
+      function getDeviceId() {
+        try {
+          let id = localStorage.getItem(DEVICE_ID_KEY);
+          if (!id) {
+            id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+            localStorage.setItem(DEVICE_ID_KEY, id);
+          }
+          return id;
+        } catch (e) {
+          return 'dev_tmp_' + Math.random().toString(36).slice(2, 10);
+        }
+      }
+
+      function fbRequest(method, path, bodyObj, onDone) {
+        const cleanPath = String(path || '').replace(/^\/+/, '');
+        const url = `${FIREBASE_DB_URL}/${cleanPath}.json?_t=${Date.now()}`;
+        const payload = bodyObj !== undefined ? JSON.stringify(bodyObj) : null;
+
+        if (typeof fetch === 'function') {
+          const opts = { method, cache: 'no-store' };
+          if (payload !== null) {
+            opts.headers = { 'Content-Type': 'application/json' };
+            opts.body = payload;
+          }
+          fetch(url, opts)
+            .then(res => {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(data => { if (onDone) onDone(null, data); })
+            .catch(err => { if (onDone) onDone(err, null); });
+          return;
+        }
+
+        // Older iPad Safari fallback via XMLHttpRequest
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open(method, url, true);
+          xhr.timeout = 8000;
+          if (payload !== null) xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status >= 200 && xhr.status < 300) {
+              let data = null;
+              try { data = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch (e) {}
+              if (onDone) onDone(null, data);
+            } else {
+              if (onDone) onDone(new Error('HTTP ' + xhr.status), null);
+            }
+          };
+          xhr.ontimeout = function () { if (onDone) onDone(new Error('timeout'), null); };
+          xhr.onerror = function () { if (onDone) onDone(new Error('network'), null); };
+          xhr.send(payload);
+        } catch (e) {
+          if (onDone) onDone(e, null);
+        }
+      }
 
       function setHOFSyncStatus(text, color) {
         const el = document.getElementById('hof-sync-status');
@@ -4331,206 +4548,208 @@
         return `${d.weekKey}|${bestSig}|${weekSig}`;
       }
 
-      function concatUint8(a, b) {
-        if (!a || a.length === 0) return b;
-        const out = new Uint8Array(a.length + b.length);
-        out.set(a, 0);
-        out.set(b, a.length);
-        return out;
-      }
-
       function syncHOFWithCloud(pushAfterMerge) {
         if (hofSyncInFlight) {
           if (pushAfterMerge) hofPendingPush = true;
           return;
         }
         hofSyncInFlight = true;
-        setHOFSyncStatus('☁️ 正在同步跨裝置雲端群英榜...', '#38bdf8');
+        setHOFSyncStatus('☁️ 正在與 Firebase 雲端同步群英榜...', '#38bdf8');
 
-        const brokers = [
-          'wss://broker.emqx.io:8084/mqtt',
-          'wss://broker.hivemq.com:8884/mqtt'
-        ];
-        let bIdx = 0;
-        let finished = false;
-        let receivedRemote = null;
-
-        function done(ok) {
-          if (finished) return;
-          finished = true;
+        function finish(ok, errMsg) {
           hofSyncInFlight = false;
           if (ok) {
-            setHOFSyncStatus('☁️ 跨裝置雲端已同步（所有裝置共用紀錄）', '#6ee7b7');
+            setHOFSyncStatus('☁️ Firebase 雲端已同步（所有裝置永久共用）', '#6ee7b7');
           } else {
-            setHOFSyncStatus('📱 目前顯示本機紀錄（雲端暫時無法連線）', '#94a3b8');
+            setHOFSyncStatus(`📱 本機紀錄（雲端暫無法連線${errMsg ? '：' + errMsg : ''}）`, '#94a3b8');
           }
           if (hofPendingPush) {
             hofPendingPush = false;
-            setTimeout(() => syncHOFWithCloud(true), 100);
+            setTimeout(() => syncHOFWithCloud(true), 120);
           }
         }
 
-        function tryNextBroker() {
-          if (finished) return;
-          if (bIdx >= brokers.length) {
-            done(false);
+        fbRequest('GET', 'hof', undefined, (err, remoteData) => {
+          if (err) {
+            finish(false, err.message);
             return;
           }
-          const url = brokers[bIdx++];
-          let ws = null;
-          let subAcked = false;
-          let waitingPubAck = false;
-          let settleTimer = null;
-          let pubAckTimer = null;
-          let rxBuf = new Uint8Array(0);
+          const localNow = loadHOFData();
+          const merged = remoteData ? mergeHOFData(localNow, remoteData) : localNow;
+          saveHOFData(merged);
 
-          try {
-            ws = new WebSocket(url, 'mqtt');
-            ws.binaryType = 'arraybuffer';
-          } catch (e) {
-            tryNextBroker();
-            return;
+          if (!document.getElementById('hof-modal').classList.contains('hidden')) {
+            renderHOFModal();
           }
 
-          const connTimer = setTimeout(() => {
-            if (!subAcked) {
-              try { ws.close(); } catch (e) {}
-              tryNextBroker();
-            }
-          }, 6000);
+          const needPut = pushAfterMerge ||
+            (!remoteData && (merged.allTimeBest || merged.weeklyTop.length > 0)) ||
+            (remoteData && hofDataSignature(merged) !== hofDataSignature(remoteData));
 
-          function closeGracefully(ok) {
-            clearTimeout(connTimer);
-            if (settleTimer) clearTimeout(settleTimer);
-            if (pubAckTimer) clearTimeout(pubAckTimer);
-            try {
-              if (ws.readyState === 1) ws.send(new Uint8Array([0xe0, 0x00]));
-            } catch (e) {}
-            try { ws.onclose = null; ws.close(); } catch (e) {}
-            done(ok);
+          if (needPut) {
+            fbRequest('PUT', 'hof', merged, (putErr) => {
+              finish(!putErr, putErr ? putErr.message : '');
+            });
+          } else {
+            finish(true);
           }
+        });
+      }
 
-          function finalizeSync() {
-            clearTimeout(connTimer);
-            if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
-            const localNow = loadHOFData();
-            const merged = receivedRemote ? mergeHOFData(localNow, receivedRemote) : localNow;
-            saveHOFData(merged);
+      function sendPlayerHeartbeat(isLogin, finishedRound) {
+        if (document.hidden && !isLogin && !finishedRound) return;
+        const devId = getDeviceId();
+        const now = Date.now();
+        const name = (document.getElementById('hof-nickname') && document.getElementById('hof-nickname').value.trim()) ||
+          getSavedPlayerName() || (state.mp.active && state.mp.myName) || '訪客玩家';
 
-            if (!document.getElementById('hof-modal').classList.contains('hidden')) {
-              renderHOFModal();
-            }
+        let localMeta = { firstSeen: now, logins: 0, roundsCount: 0, lastRound: 0 };
+        try {
+          const raw = localStorage.getItem('minibridge_player_meta');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') localMeta = Object.assign(localMeta, p);
+          }
+        } catch (e) {}
 
-            const needPublish = pushAfterMerge ||
-              (!receivedRemote && (merged.allTimeBest || merged.weeklyTop.length > 0)) ||
-              (receivedRemote && hofDataSignature(merged) !== hofDataSignature(receivedRemote));
+        if (isLogin) localMeta.logins = (localMeta.logins || 0) + 1;
+        if (finishedRound) {
+          localMeta.roundsCount = (localMeta.roundsCount || 0) + 1;
+          localMeta.lastRound = now;
+        }
+        try { localStorage.setItem('minibridge_player_meta', JSON.stringify(localMeta)); } catch (e) {}
 
-            if (needPublish && ws.readyState === 1) {
-              waitingPubAck = true;
-              try {
-                ws.send(mqttBuildPublish(HOF_MQTT_TOPIC, JSON.stringify(merged), true, 2));
-              } catch (e) {
-                closeGracefully(false);
-                return;
-              }
-              pubAckTimer = setTimeout(() => closeGracefully(true), 3000);
+        fbRequest('PATCH', `stats/players/${devId}`, {
+          name: name.slice(0, 12),
+          firstSeen: localMeta.firstSeen || now,
+          lastSeen: now,
+          logins: localMeta.logins || 1,
+          roundsCount: localMeta.roundsCount || 0,
+          lastRound: localMeta.lastRound || 0
+        });
+      }
+
+      function reportRoomPresence() {
+        if (!state.mp.active || !state.mp.isHost || !state.mp.roomCode) return;
+        const humanSeats = SEATS.filter(s => state.mp.seats[s] && state.mp.seats[s].type === 'human');
+        fbRequest('PUT', `rooms/${state.mp.roomCode}`, {
+          code: state.mp.roomCode,
+          host: state.mp.myName || '房主',
+          count: humanSeats.length,
+          seats: humanSeats.map(s => `${SEAT_NAMES[s]}(${state.mp.seats[s].name})`).join('、'),
+          phase: state.phase,
+          updatedAt: Date.now()
+        });
+      }
+
+      function removeRoomPresence(code) {
+        if (!code) return;
+        fbRequest('DELETE', `rooms/${code}`);
+      }
+
+      function loadGlobalAnnouncement() {
+        fbRequest('GET', 'config/announcement', undefined, (err, data) => {
+          if (err) return;
+          const text = (data && typeof data.text === 'string') ? data.text.trim() : '';
+          const bar = document.getElementById('hof-announcement-bar');
+          if (bar) {
+            if (text) {
+              bar.textContent = `📢 公告：${text}`;
+              bar.classList.remove('hidden');
             } else {
-              closeGracefully(true);
+              bar.classList.add('hidden');
             }
           }
+          const sys = document.getElementById('gm-system-announce');
+          if (sys) sys.textContent = text ? `📢 ${text}` : '目前沒有公告';
+          const inp = document.getElementById('gm-announce-input');
+          if (inp && document.activeElement !== inp) inp.value = text;
+        });
+      }
 
-          ws.onopen = () => {
-            ws.send(mqttBuildConnect('mbhof_' + Math.random().toString(36).slice(2, 8) + '_' + Date.now().toString(36)));
-          };
-
-          ws.onmessage = (evt) => {
-            rxBuf = concatUint8(rxBuf, new Uint8Array(evt.data));
-            let off = 0;
-            while (off < rxBuf.length) {
-              const startOff = off;
-              const header = rxBuf[off++];
-              let mult = 1, remLen = 0, b;
-              let lenIncomplete = false;
-              do {
-                if (off >= rxBuf.length) { lenIncomplete = true; break; }
-                b = rxBuf[off++];
-                remLen += (b & 127) * mult;
-                mult *= 128;
-              } while ((b & 128) !== 0);
-
-              if (lenIncomplete || (off + remLen) > rxBuf.length) {
-                off = startOff;
-                break;
-              }
-
-              const pktEnd = off + remLen;
-              const type = header & 0xf0;
-
-              if (type === 0x20) {
-                if (rxBuf[off + 1] === 0) {
-                  ws.send(mqttBuildSubscribe(HOF_MQTT_TOPIC));
-                } else {
-                  clearTimeout(connTimer);
-                  try { ws.onclose = null; ws.close(); } catch (e) {}
-                  tryNextBroker();
-                  return;
-                }
-              } else if (type === 0x90) {
-                if (!subAcked) {
-                  subAcked = true;
-                  clearTimeout(connTimer);
-                  if (receivedRemote) {
-                    finalizeSync();
-                    return;
-                  }
-                  settleTimer = setTimeout(finalizeSync, 1500);
-                }
-              } else if (type === 0x40) {
-                // PUBACK received -> broker persisted the retained message!
-                if (waitingPubAck) {
-                  closeGracefully(true);
-                  return;
-                }
-              } else if (type === 0x30) {
-                const tLen = (rxBuf[off] << 8) | rxBuf[off + 1];
-                let pStart = off + 2 + tLen;
-                if ((header & 0x06) > 0) pStart += 2;
-                const payloadBytes = rxBuf.subarray(pStart, pktEnd);
-                try {
-                  const parsed = JSON.parse(utf8BytesToStr(payloadBytes));
-                  if (parsed && typeof parsed === 'object') {
-                    receivedRemote = parsed;
-                    if (subAcked && !waitingPubAck) {
-                      finalizeSync();
-                      return;
-                    }
-                  }
-                } catch (e) {}
-              }
-              off = pktEnd;
-            }
-            if (off > 0) {
-              rxBuf = rxBuf.subarray(off);
-            }
-          };
-
-          ws.onerror = () => {
-            if (!subAcked && !waitingPubAck) {
-              clearTimeout(connTimer);
-              try { ws.onclose = null; ws.close(); } catch (e) {}
-              tryNextBroker();
-            }
-          };
-
-          ws.onclose = () => {
-            if (!subAcked && !waitingPubAck && !finished) {
-              clearTimeout(connTimer);
-              tryNextBroker();
-            }
-          };
+      function formatTaipeiTime(ts) {
+        try {
+          const d = new Date(ts || Date.now());
+          const pad = n => String(n).padStart(2, '0');
+          // Compute UTC+8 reliably on older iPads
+          const utcMs = d.getTime() + d.getTimezoneOffset() * 60000;
+          const tw = new Date(utcMs + 8 * 3600000);
+          return `台北時間 ${pad(tw.getMonth() + 1)}/${pad(tw.getDate())} ${pad(tw.getHours())}:${pad(tw.getMinutes())}`;
+        } catch (e) {
+          return '台北時間 --/-- --:--';
         }
+      }
 
-        tryNextBroker();
+      function refreshGMDashboard() {
+        const now = Date.now();
+        const tEl = document.getElementById('gm-time-label');
+        if (tEl) tEl.textContent = formatTaipeiTime(now);
+        const dbEl = document.getElementById('gm-db-status');
+
+        fbRequest('GET', 'stats/players', undefined, (err, playersObj) => {
+          if (err) {
+            if (dbEl) {
+              dbEl.style.color = '#fda4af';
+              dbEl.textContent = `Firebase 讀取失敗：${err.message}`;
+            }
+            return;
+          }
+          const list = playersObj ? Object.values(playersObj) : [];
+          const onlineCut = now - 75000;
+          const dayCut = now - 24 * 3600000;
+          let totalRounds = 0, online = 0, active24 = 0, round24 = 0, new24 = 0, loginsTotal = 0;
+
+          list.forEach(p => {
+            if (!p || typeof p !== 'object') return;
+            totalRounds += Number(p.roundsCount || 0);
+            loginsTotal += Number(p.logins || 0);
+            if ((p.lastSeen || 0) >= onlineCut) online += 1;
+            if ((p.lastSeen || 0) >= dayCut) active24 += 1;
+            if ((p.lastRound || 0) >= dayCut) round24 += 1;
+            if ((p.firstSeen || 0) >= dayCut) new24 += 1;
+          });
+
+          const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+          setTxt('gm-val-devices', list.length);
+          setTxt('gm-val-rounds', totalRounds);
+          setTxt('gm-val-online', online);
+          setTxt('gm-val-active24', active24);
+          setTxt('gm-val-round24', round24);
+          setTxt('gm-val-new24', new24);
+          setTxt('gm-val-logins', loginsTotal);
+          if (dbEl) {
+            dbEl.style.color = '#a3e635';
+            dbEl.textContent = '☁️ Firebase 資料庫已連線（即時數據）';
+          }
+        });
+
+        fbRequest('GET', 'rooms', undefined, (err, roomsObj) => {
+          if (err) return;
+          const activeCut = now - 25000;
+          const rooms = roomsObj ? Object.values(roomsObj).filter(r => r && (r.updatedAt || 0) >= activeCut) : [];
+          const rVal = document.getElementById('gm-val-rooms');
+          if (rVal) rVal.textContent = String(rooms.length);
+
+          const listEl = document.getElementById('gm-rooms-list');
+          if (listEl) {
+            if (rooms.length === 0) {
+              listEl.innerHTML = '<div style="text-align:center;color:#c2b293;padding:18px;font-size:12px;">目前沒有連線中的多人房間</div>';
+            } else {
+              listEl.innerHTML = rooms.map(r => {
+                const secAgo = Math.max(0, Math.round((now - (r.updatedAt || now)) / 1000));
+                return `<div class="gm-room-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:800;color:#fcd34d;">房號 ${escapeHtml(r.code)}（${r.count || 1} 人）</div>
+                    <div style="font-size:11px;color:#d6c5a3;margin-top:2px;">${escapeHtml(r.seats || '')}</div>
+                  </div>
+                  <div style="font-size:11px;color:#a3e635;flex-shrink:0;">${secAgo}秒前</div>
+                </div>`;
+              }).join('');
+            }
+          }
+        });
+
+        loadGlobalAnnouncement();
       }
 
       function escapeHtml(str) {
@@ -4713,8 +4932,168 @@
         renderHOFModal();
         hofModal.classList.remove('hidden');
         syncHOFWithCloud(false);
+        sendPlayerHeartbeat(true, false);
+        loadGlobalAnnouncement();
+        setInterval(() => sendPlayerHeartbeat(false, false), 30000);
+        setInterval(reportRoomPresence, 15000);
         measureNetworkLatency();
         setInterval(measureNetworkLatency, 15000);
+      });
+
+      const gmModal = document.getElementById('gm-modal');
+      function openGMDashboard() {
+        document.getElementById('rules-modal').classList.add('hidden');
+        gmModal.classList.remove('hidden');
+        refreshGMDashboard();
+        if (gmRefreshTimer) clearInterval(gmRefreshTimer);
+        gmRefreshTimer = setInterval(refreshGMDashboard, 30000);
+      }
+      function closeGMDashboard() {
+        gmModal.classList.add('hidden');
+        if (gmRefreshTimer) { clearInterval(gmRefreshTimer); gmRefreshTimer = null; }
+      }
+      const gmAuthModal = document.getElementById('gm-auth-modal');
+      let gmTapCount = 0;
+      let gmTapTimer = null;
+      let gmSetupMode = false;
+      let gmExpectedHash = '';
+      let gmUnlockedSession = false;
+
+      function simpleHash(str) {
+        let h1 = 0xdeadbeef ^ str.length;
+        let h2 = 0x41c6ce57 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      }
+
+      function requestOpenGM() {
+        if (gmUnlockedSession) {
+          openGMDashboard();
+          return;
+        }
+        const titleEl = document.getElementById('gm-auth-title');
+        const descEl = document.getElementById('gm-auth-desc');
+        const msgEl = document.getElementById('gm-auth-msg');
+        const submitBtn = document.getElementById('btn-gm-auth-submit');
+        const inp = document.getElementById('gm-auth-input');
+        msgEl.textContent = '';
+        inp.value = '';
+        descEl.textContent = '正在確認管理員設定...';
+        submitBtn.disabled = true;
+        document.getElementById('rules-modal').classList.add('hidden');
+        gmAuthModal.classList.remove('hidden');
+
+        fbRequest('GET', 'config/gmPassHash', undefined, (err, remoteHash) => {
+          submitBtn.disabled = false;
+          if (err) {
+            msgEl.textContent = '無法連線至資料庫：' + err.message;
+            return;
+          }
+          if (!remoteHash || typeof remoteHash !== 'string') {
+            gmSetupMode = true;
+            gmExpectedHash = '';
+            titleEl.textContent = '🔐 首次設定管理員密碼';
+            descEl.textContent = '尚未設定後台密碼。請輸入一組至少 4 碼的專屬密碼，往後只有輸入此密碼才能開啟管理後台。';
+            submitBtn.textContent = '設定並進入後台';
+          } else {
+            gmSetupMode = false;
+            gmExpectedHash = remoteHash;
+            titleEl.textContent = '🔐 管理員驗證';
+            descEl.textContent = '請輸入管理員密碼以開啟後台：';
+            submitBtn.textContent = '驗證並進入';
+          }
+          setTimeout(() => inp.focus(), 60);
+        });
+      }
+
+      document.getElementById('version-badge').addEventListener('click', () => {
+        gmTapCount += 1;
+        clearTimeout(gmTapTimer);
+        if (gmTapCount >= 5) {
+          gmTapCount = 0;
+          requestOpenGM();
+          return;
+        }
+        gmTapTimer = setTimeout(() => { gmTapCount = 0; }, 2200);
+      });
+
+      document.getElementById('btn-close-gm-auth').addEventListener('click', () => {
+        gmAuthModal.classList.add('hidden');
+      });
+      gmAuthModal.addEventListener('click', (e) => {
+        if (e.target === gmAuthModal) gmAuthModal.classList.add('hidden');
+      });
+
+      document.getElementById('gm-auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pw = document.getElementById('gm-auth-input').value.trim();
+        const msgEl = document.getElementById('gm-auth-msg');
+        if (pw.length < 4) {
+          msgEl.textContent = '密碼至少需要 4 個字元';
+          return;
+        }
+        const h = simpleHash('mb_kc_gm:' + pw);
+        if (gmSetupMode) {
+          fbRequest('PUT', 'config/gmPassHash', h, (err) => {
+            if (err) {
+              msgEl.textContent = '密碼儲存失敗：' + err.message;
+              return;
+            }
+            gmUnlockedSession = true;
+            gmAuthModal.classList.add('hidden');
+            openGMDashboard();
+          });
+        } else {
+          if (h === gmExpectedHash) {
+            gmUnlockedSession = true;
+            gmAuthModal.classList.add('hidden');
+            openGMDashboard();
+          } else {
+            msgEl.textContent = '密碼錯誤，請再試一次';
+          }
+        }
+      });
+
+      if (window.location && /(?:[?&])gm=1(?:&|$)/.test(window.location.search || '')) {
+        setTimeout(requestOpenGM, 400);
+      }
+      document.getElementById('btn-close-gm').addEventListener('click', closeGMDashboard);
+      gmModal.addEventListener('click', (e) => {
+        if (e.target === gmModal) closeGMDashboard();
+      });
+      document.getElementById('btn-gm-refresh').addEventListener('click', refreshGMDashboard);
+      gmModal.querySelectorAll('[data-gm-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.gmTab;
+          gmModal.querySelectorAll('[data-gm-tab]').forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('gm-panel-overview').classList.toggle('hidden', tab !== 'overview');
+          document.getElementById('gm-panel-rooms').classList.toggle('hidden', tab !== 'rooms');
+          document.getElementById('gm-panel-announce').classList.toggle('hidden', tab !== 'announce');
+        });
+      });
+      document.getElementById('btn-gm-save-announce').addEventListener('click', () => {
+        const text = document.getElementById('gm-announce-input').value.trim();
+        const msgEl = document.getElementById('gm-announce-msg');
+        fbRequest('PUT', 'config/announcement', { text, updatedAt: Date.now() }, (err) => {
+          if (err) {
+            msgEl.style.color = '#fda4af';
+            msgEl.textContent = '發佈失敗：' + err.message;
+          } else {
+            msgEl.style.color = '#6ee7b7';
+            msgEl.textContent = text ? '✅ 公告已同步發佈給所有玩家！' : '✅ 已清除公告';
+            loadGlobalAnnouncement();
+          }
+        });
+      });
+      document.getElementById('btn-gm-clear-announce').addEventListener('click', () => {
+        document.getElementById('gm-announce-input').value = '';
+        document.getElementById('btn-gm-save-announce').click();
       });
       document.getElementById('btn-hof-sync').addEventListener('click', () => {
         syncHOFWithCloud(false);
